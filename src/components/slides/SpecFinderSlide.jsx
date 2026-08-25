@@ -1,0 +1,199 @@
+import { useMemo, useState } from 'react';
+import { convergence, envelopeAt, SENSORS, TRUTH } from '../../lib/specfinder.js';
+import { ACCENT, NEUTRAL, SURFACE, bandPath, linePath, linear } from '../../lib/charts.js';
+import { DataTable, Figure, LegendKey, Meta } from '../ui/Primitives.jsx';
+
+/**
+ * Stage D. The figure Doc 2 calls the most persuasive single panel in the whole
+ * presentation: a fused estimate converging on a known truth with a shrinking
+ * band, beside a monocular-only estimate that never converges because scale is
+ * unobservable from bearing alone.
+ */
+
+const W = 520;
+const H = 260;
+const PAD = { t: 16, r: 70, b: 30, l: 38 };
+const Y = [13, 50];
+
+export default function SpecFinderSlide({ windowS, onWindowChange }) {
+  const [hover, setHover] = useState(null);
+  const data = useMemo(() => convergence({ tMax: 8, step: 0.1 }), []);
+  const env = envelopeAt(windowS);
+
+  const sx = linear(1, 8, PAD.l, W - PAD.r);
+  const sy = linear(Y[0], Y[1], H - PAD.b, PAD.t);
+
+  const fusedPts = data.fused.map((d) => [sx(d.t), sy(d.v)]);
+  const hiPts = data.fused.map((d) => [sx(d.t), sy(Math.min(d.hi, Y[1]))]);
+  const loPts = data.fused.map((d) => [sx(d.t), sy(Math.max(d.lo, Y[0]))]);
+  const monoPts = data.mono.map((d) => [sx(d.t), sy(Math.min(Math.max(d.v, Y[0]), Y[1]))]);
+
+  const endF = data.fused[data.fused.length - 1];
+  const endM = data.mono[data.mono.length - 1];
+
+  const onMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = ((e.clientX - rect.left) / rect.width) * W;
+    const t = Math.max(1, Math.min(8, 1 + ((px - PAD.l) / (W - PAD.r - PAD.l)) * 7));
+    const i = Math.max(0, Math.min(data.fused.length - 1, Math.round((t - 1) / 0.1)));
+    setHover(i);
+  };
+
+  const hoverF = hover == null ? null : data.fused[hover];
+  const hoverM = hover == null ? null : data.mono[hover];
+
+  return (
+    <div className="grid gap-9 xl:grid-cols-5 xl:gap-8">
+      <div className="xl:col-span-3">
+        <Figure
+          provisional
+          title="Estimated maximum speed against a known ground truth"
+          caption="Ground truth is 30.0 m/s. Radar range at 15 Hz with 5 m noise, camera bearing at 60 Hz with 0.05 degree noise. The shaded band is the 95 percent interval on the fused estimate."
+          table={
+            <DataTable
+              columns={['Window', 'Fused estimate', '95 pct band', 'Monocular only']}
+              rows={data.fused
+                .filter((_, i) => i % 10 === 9)
+                .map((d, i) => {
+                  const m = data.mono[data.fused.indexOf(d)];
+                  return [
+                    `${d.t.toFixed(1)} s`,
+                    `${d.v.toFixed(2)} m/s`,
+                    `${d.lo.toFixed(1)} to ${d.hi.toFixed(1)}`,
+                    `${m.v.toFixed(2)} m/s`,
+                  ];
+                })}
+            />
+          }
+        >
+          <svg
+            viewBox={`0 0 ${W} ${H}`}
+            className="w-full touch-none"
+            onMouseMove={onMove}
+            onMouseLeave={() => setHover(null)}
+            role="img"
+            aria-label="Line chart. The fused radar and camera estimate converges on 30 metres per second with a narrowing confidence band. The monocular-only estimate drifts and never converges."
+          >
+            {/* Gridlines. Solid hairlines, one step off the surface, never dashed. */}
+            {[20, 30, 40].map((v) => (
+              <g key={v}>
+                <line x1={PAD.l} y1={sy(v)} x2={W - PAD.r} y2={sy(v)} stroke="currentColor" className="text-line" strokeWidth="1" />
+                <text x={PAD.l - 8} y={sy(v) + 3.5} textAnchor="end" className="tnum fill-ink-3 font-mono" style={{ fontSize: 10 }}>
+                  {v}
+                </text>
+              </g>
+            ))}
+            {[1, 2, 4, 6, 8].map((t) => (
+              <text key={t} x={sx(t)} y={H - PAD.b + 15} textAnchor="middle" className="tnum fill-ink-3 font-mono" style={{ fontSize: 10 }}>
+                {t}
+              </text>
+            ))}
+            <text x={PAD.l - 8} y={PAD.t - 3} textAnchor="end" className="fill-ink-3 font-mono" style={{ fontSize: 9.5 }}>
+              m/s
+            </text>
+            <text x={(PAD.l + W - PAD.r) / 2} y={H - 2} textAnchor="middle" className="fill-ink-3 font-mono" style={{ fontSize: 9.5 }}>
+              observation window, seconds
+            </text>
+
+            {/* Ground truth reference. */}
+            <line x1={PAD.l} y1={sy(TRUTH.vMax)} x2={W - PAD.r} y2={sy(TRUTH.vMax)} className="stroke-ink-2" strokeWidth="1.5" />
+
+            {/* Fused 95 percent band. A wash, never a saturated block. */}
+            <path d={bandPath(hiPts, loPts)} fill={ACCENT} fillOpacity="0.06" />
+
+            {/* Monocular. De-emphasised, because it is the failure case. */}
+            <path d={linePath(monoPts)} fill="none" stroke={NEUTRAL} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            {/* Fused. The story series carries the accent. */}
+            <path d={linePath(fusedPts)} fill="none" stroke={ACCENT} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+
+            {/* The window currently selected by the slider. */}
+            <line x1={sx(windowS)} y1={PAD.t} x2={sx(windowS)} y2={H - PAD.b} className="stroke-ink" strokeWidth="1" strokeOpacity="0.45" />
+            <text x={sx(windowS)} y={PAD.t - 3} textAnchor="middle" className="fill-ink font-mono" style={{ fontSize: 9.5 }}>
+              {windowS.toFixed(1)}s
+            </text>
+
+            {/* End markers, with a 2px surface ring so they stay legible. */}
+            <circle cx={sx(endM.t)} cy={sy(endM.v)} r="4" fill={NEUTRAL} stroke={SURFACE} strokeWidth="2" />
+            <circle cx={sx(endF.t)} cy={sy(endF.v)} r="4" fill={ACCENT} stroke={SURFACE} strokeWidth="2" />
+            <text x={sx(endF.t) + 9} y={sy(endF.v) + 3.5} className="tnum fill-ink font-mono" style={{ fontSize: 10 }}>
+              {endF.v.toFixed(1)}
+            </text>
+            <text x={sx(endM.t) + 9} y={sy(endM.v) + 3.5} className="tnum fill-ink-3 font-mono" style={{ fontSize: 10 }}>
+              {endM.v.toFixed(1)}
+            </text>
+
+            {/* Crosshair readout. Never the only route to a value. */}
+            {hoverF ? (
+              <g>
+                <line x1={sx(hoverF.t)} y1={PAD.t} x2={sx(hoverF.t)} y2={H - PAD.b} className="stroke-ink-3" strokeWidth="1" />
+                <circle cx={sx(hoverF.t)} cy={sy(hoverF.v)} r="4" fill={ACCENT} stroke={SURFACE} strokeWidth="2" />
+                <circle cx={sx(hoverM.t)} cy={sy(hoverM.v)} r="4" fill={NEUTRAL} stroke={SURFACE} strokeWidth="2" />
+                <g transform={`translate(${Math.min(sx(hoverF.t) + 10, W - PAD.r - 96)}, ${PAD.t + 6})`}>
+                  <rect width="104" height="46" className="fill-canvas stroke-line-strong" strokeWidth="1" />
+                  <text x="8" y="15" className="tnum fill-ink font-mono" style={{ fontSize: 10 }}>
+                    {hoverF.t.toFixed(1)} s window
+                  </text>
+                  <text x="8" y="28" className="tnum fill-ink-2 font-mono" style={{ fontSize: 10 }}>
+                    fused {hoverF.v.toFixed(1)}
+                  </text>
+                  <text x="8" y="40" className="tnum fill-ink-2 font-mono" style={{ fontSize: 10 }}>
+                    mono {hoverM.v.toFixed(1)}
+                  </text>
+                </g>
+              </g>
+            ) : null}
+          </svg>
+        </Figure>
+
+        <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+          <LegendKey color={ACCENT}>Radar and camera, fused</LegendKey>
+          <LegendKey color={NEUTRAL}>Monocular camera only</LegendKey>
+          <LegendKey color="#a9aeb4">Ground truth, 30.0 m/s</LegendKey>
+        </div>
+      </div>
+
+      <div className="xl:col-span-2">
+        <Meta>Observation window</Meta>
+        <div className="mt-3 flex items-baseline gap-3">
+          <span className="tnum font-mono text-[34px] leading-none text-ink">{windowS.toFixed(1)}</span>
+          <span className="font-mono text-[12px] text-ink-3">seconds of track</span>
+        </div>
+        <input
+          type="range"
+          min="1"
+          max="8"
+          step="0.1"
+          value={windowS}
+          onChange={(e) => onWindowChange(Number(e.target.value))}
+          aria-label="Spec Finder observation window, seconds"
+          className="mt-5 w-full"
+        />
+        <p className="mt-3 text-[12.5px] leading-relaxed text-ink-3">
+          This is the accuracy against latency tradeoff, and it is the dominant term in the whole latency budget. Drag it and every
+          downstream number on the next slides moves with it.
+        </p>
+
+        <dl className="mt-7">
+          {[
+            ['v_max, upper 95 pct bound', `${env.vUpper.toFixed(2)} m/s`],
+            ['v_max sigma', `${env.vSigma.toFixed(2)} m/s`],
+            ['a_lat max', `${env.aLatMax.toFixed(1)} m/s2`],
+            ['R_min, minimum turn radius', `${env.rMin.toFixed(0)} m`],
+            ['Climb rate max', `${env.climbMax.toFixed(1)} m/s`],
+            ['Fused confidence', env.confidence.toFixed(2)],
+          ].map(([k, v], i) => (
+            <div key={k} className={`flex items-baseline justify-between gap-4 py-2.5 ${i === 0 ? '' : 'border-t border-line'}`}>
+              <dt className="font-mono text-[11.5px] text-ink-2">{k}</dt>
+              <dd className="tnum font-mono text-[13px] text-ink">{v}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <p className="mt-4 max-w-[46ch] text-[12.5px] leading-relaxed text-ink-3">
+          Sensor rates are the ones the method needs: radar at {SENSORS.radar.rateHz} Hz for range, camera at {SENSORS.camera.rateHz} Hz
+          for bearing, both on hardware timestamps. Radar alone cannot see the angles. The camera alone cannot see the scale.
+        </p>
+      </div>
+    </div>
+  );
+}

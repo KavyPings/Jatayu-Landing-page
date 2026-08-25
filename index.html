@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="Jatayu is a cost-graduated, physics-informed decision layer for counter-drone air defence. It measures what a drone can do, computes where it can reach, and right-sizes the response."
+    />
+    <title>Jatayu</title>
+    <!--
+      The production bundle carries its own stylesheet and runs deferred, so for
+      one frame the page would otherwise paint the browser default white. On a
+      projector in a dark room that reads as a fault. These three lines paint the
+      canvas before anything else loads.
+    -->
+    <style>
+      html,
+      body {
+        margin: 0;
+        background-color: #08090a;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

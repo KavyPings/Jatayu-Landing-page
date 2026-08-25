@@ -1,0 +1,166 @@
+@import 'tailwindcss';
+
+/* Self-hosted. No <link> to Google Fonts: the demo laptop must work offline. */
+@import '@fontsource-variable/geist/index.css';
+@import '@fontsource-variable/geist-mono/index.css';
+@import '@fontsource-variable/cormorant-garamond/index.css';
+@import '@fontsource-variable/cormorant-garamond/wght-italic.css';
+
+@theme {
+  /* ---- Surfaces ------------------------------------------------------- */
+  /* Off-black, not #000. Reads as the DESIGN.md carbon canvas without the
+     dead flatness of pure black on an OLED projector. */
+  --color-canvas: #08090a;
+  --color-shale: #101113;
+  --color-shale-2: #17191c;
+
+  /* ---- Ink ------------------------------------------------------------ */
+  --color-ink: #f4f5f6;
+  --color-ink-2: #a9aeb4;
+  --color-ink-3: #6e767e;
+
+  /* ---- Hairlines ------------------------------------------------------ */
+  --color-line: rgb(255 255 255 / 0.12);
+  --color-line-strong: rgb(255 255 255 / 0.24);
+
+  /* ---- The one accent -------------------------------------------------
+     Signal Red, from DESIGN.md. Punctuation, never paint. One element per
+     viewport: the active index, the threatened asset, the committed tier. */
+  --color-signal: #ff2936;
+  --color-signal-dim: #7d1a20;
+
+  /* ---- Chart ramps (validated, see notes in src/lib/charts.js) -------- */
+  --color-ramp-1: #f2f3f4;
+  --color-ramp-2: #c6cbd0;
+  --color-ramp-3: #9aa1a8;
+  --color-ramp-4: #6e767e;
+
+  /* ---- Type ----------------------------------------------------------- */
+  --font-display: 'Cormorant Garamond Variable', 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
+
+  /* ---- Motion ---------------------------------------------------------
+     One curve for the whole page. Heavy out, no bounce. */
+  --ease-page: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Zero radius everywhere. DESIGN.md: all surfaces are 0px, hierarchy comes
+   from scale and hairlines, not from softness. The only exception is the 4px
+   rounded data-end on chart bars, which is a dataviz mark spec. */
+@layer base {
+  * {
+    border-color: var(--color-line);
+  }
+
+  html {
+    background-color: var(--color-canvas);
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-synthesis-weight: none;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: var(--color-signal);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--color-signal);
+    outline-offset: 3px;
+  }
+
+  /* Native controls inherit the system. */
+  input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    cursor: ew-resize;
+  }
+  input[type='range']::-webkit-slider-runnable-track {
+    height: 1px;
+    background: var(--color-line-strong);
+  }
+  input[type='range']::-moz-range-track {
+    height: 1px;
+    background: var(--color-line-strong);
+  }
+  input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 3px;
+    height: 15px;
+    margin-top: -7px;
+    background: var(--color-signal);
+    border: 0;
+  }
+  input[type='range']::-moz-range-thumb {
+    width: 3px;
+    height: 15px;
+    border-radius: 0;
+    background: var(--color-signal);
+    border: 0;
+  }
+}
+
+@layer utilities {
+  /* Tracked-out small caps used for the few structural labels on the page. */
+  .label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+  }
+
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Scroll reveal. Elements start displaced and settle once, on entry. */
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 700ms var(--ease-page),
+      transform 700ms var(--ease-page);
+  }
+  .reveal[data-shown='true'] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
