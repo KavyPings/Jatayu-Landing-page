@@ -11,15 +11,18 @@
     <title>Jatayu</title>
     <!--
       The production bundle carries its own stylesheet and runs deferred, so for
-      one frame the page would otherwise paint the browser default white. On a
-      projector in a dark room that reads as a fault. These three lines paint the
-      canvas before anything else loads.
+      one frame the page would otherwise paint the browser default white. These
+      lines paint the atmospheric canvas before anything else loads.
     -->
     <style>
       html,
       body {
         margin: 0;
-        background-color: #08090a;
+        height: 100%;
+        /* Stratosphere. This rule is unlayered, so it outranks Tailwind's
+           @layer base and is what actually paints the first frame. Keep it in
+           step with --color-stratosphere. */
+        background-color: #716e85;
       }
     </style>
   </head>

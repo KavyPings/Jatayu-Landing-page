@@ -71,7 +71,7 @@ export default function DecisionSlide({ result, link, atRisk, windowS }) {
             {/* Tier break marks along the same axis the bar is measured on. */}
             {[0.55, 1.0, 1.4].map((b) => (
               <g key={b}>
-                <line x1={scale(b)} y1={0} x2={scale(b)} y2={BAR_H + 7} className="stroke-line-strong" strokeWidth="1" />
+                <line x1={scale(b)} y1={0} x2={scale(b)} y2={BAR_H + 7} className="stroke-onyx/25" strokeWidth="1" />
                 <text x={scale(b)} y={BAR_H + 19} textAnchor="middle" className="tnum fill-ink-3 font-mono" style={{ fontSize: 9.5 }}>
                   {b.toFixed(2)}
                 </text>
@@ -99,7 +99,7 @@ export default function DecisionSlide({ result, link, atRisk, windowS }) {
           ))}
         </ul>
 
-        <div className="mt-8 border-t border-line pt-6">
+        <div className="mt-8 border-t border-onyx/15 pt-6">
           <Meta>Response ladder</Meta>
           <ul className="mt-3">
             {TIERS.map((t) => {
@@ -107,14 +107,14 @@ export default function DecisionSlide({ result, link, atRisk, windowS }) {
               return (
                 <li
                   key={t.tier}
-                  className={`flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-line py-3 last:border-b-0 ${
-                    on ? 'bg-shale-2 px-3 text-ink' : 'px-3 text-ink-3'
+                  className={`flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-onyx/15 py-3 last:border-b-0 ${
+                    on ? 'bg-cloud-2 px-3 text-onyx' : 'px-3 text-ink-3'
                   }`}
                 >
                   <span className="tnum w-14 shrink-0 font-mono text-[12px]">TIER {t.tier}</span>
                   <span className="min-w-0 flex-1 text-[13px] leading-snug">{t.action}</span>
                   <span className="tnum shrink-0 font-mono text-[11.5px]">{t.cost}</span>
-                  <span className={`shrink-0 font-mono text-[10.5px] uppercase tracking-[0.14em] ${t.reversible ? '' : 'text-signal'}`}>
+                  <span className={`shrink-0 font-mono text-[10.5px] uppercase tracking-[0.14em] ${t.reversible ? '' : 'text-jetstream'}`}>
                     {t.reversible ? 'reversible' : 'not reversible'}
                   </span>
                 </li>
@@ -133,10 +133,10 @@ export default function DecisionSlide({ result, link, atRisk, windowS }) {
         <div
           role="status"
           aria-live="polite"
-          className={`mt-3 border p-5 ${result.gated ? 'border-line-strong' : 'border-signal'}`}
+          className={`mt-3 border p-5 ${result.gated ? 'border-onyx/25' : 'border-jetstream'}`}
         >
           <p
-            className={`font-sans leading-none tracking-[-0.02em] ${result.gated ? 'text-ink' : 'text-signal'}`}
+            className={`font-sans leading-none tracking-[-0.02em] ${result.gated ? 'text-onyx' : 'text-jetstream'}`}
             style={{ fontSize: result.gated ? '1.85rem' : '2.3rem' }}
           >
             {result.label}
@@ -145,14 +145,14 @@ export default function DecisionSlide({ result, link, atRisk, windowS }) {
           <div className="mt-5 flex flex-wrap items-baseline gap-x-8 gap-y-3">
             <div>
               <span className="label block text-ink-3">Threat score</span>
-              <span className="tnum mt-1 block font-mono text-[19px] text-ink">
+              <span className="tnum mt-1 block font-mono text-[19px] text-onyx">
                 {result.total.toFixed(2)}
                 <span className="text-ink-3"> +/- {result.band.toFixed(2)}</span>
               </span>
             </div>
             <div>
               <span className="label block text-ink-3">Confidence</span>
-              <span className={`tnum mt-1 block font-mono text-[19px] ${result.gated ? 'text-signal' : 'text-ink'}`}>
+              <span className={`tnum mt-1 block font-mono text-[19px] ${result.gated ? 'text-jetstream' : 'text-onyx'}`}>
                 {result.confidence.toFixed(2)}
               </span>
             </div>
@@ -160,12 +160,12 @@ export default function DecisionSlide({ result, link, atRisk, windowS }) {
 
           {/* Confidence against its gate. A single measure, so a meter, not a chart. */}
           <div className="mt-5">
-            <div className="relative h-1.5 w-full bg-shale-2">
+            <div className="relative h-1.5 w-full bg-cloud-2">
               <div
-                className={`absolute inset-y-0 left-0 ${result.gated ? 'bg-signal' : 'bg-ink'}`}
+                className={`absolute inset-y-0 left-0 ${result.gated ? 'bg-jetstream' : 'bg-onyx'}`}
                 style={{ width: `${result.confidence * 100}%` }}
               />
-              <div className="absolute inset-y-[-4px] w-px bg-line-strong" style={{ left: `${CONFIDENCE_GATE * 100}%` }} />
+              <div className="absolute inset-y-[-4px] w-px bg-onyx/25" style={{ left: `${CONFIDENCE_GATE * 100}%` }} />
             </div>
             <p className="mt-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink-3">
               Gate at {CONFIDENCE_GATE.toFixed(2)}, configurable per deployment
@@ -173,14 +173,14 @@ export default function DecisionSlide({ result, link, atRisk, windowS }) {
           </div>
         </div>
 
-        <div className="mt-5 border-l border-line-strong pl-4 sm:pl-5">
+        <div className="mt-5 border-l border-onyx/25 pl-4 sm:pl-5">
           <p className="label mb-2 text-ink-2">Rationale, written to the audit log</p>
           <p className="max-w-[52ch] text-[13.5px] leading-relaxed text-ink-2">{rationale({ result, link, atRisk, windowS })}</p>
         </div>
 
         {result.gated ? (
-          <div className="mt-5 border-l border-signal pl-4 sm:pl-5">
-            <p className="label mb-2 text-signal">Why this matters</p>
+          <div className="mt-5 border-l border-jetstream pl-4 sm:pl-5">
+            <p className="label mb-2 text-jetstream">Why this matters</p>
             <p className="max-w-[52ch] text-[13.5px] leading-relaxed text-ink-2">
               When the system does not know enough, it says so instead of guessing. Almost no student project demonstrates its own
               system declining to act. Lengthen the Spec Finder window on the second slide and the recommendation comes back.

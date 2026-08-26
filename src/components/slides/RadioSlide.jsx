@@ -37,7 +37,7 @@ export default function RadioSlide({ link, onLink, stage }) {
 
         <svg
           viewBox={`0 0 ${W} ${H}`}
-          className="mt-3 w-full border border-line bg-shale/40"
+          className="mt-3 w-full border border-onyx/15 bg-cloud-2"
           role="img"
           aria-label={`Spectrum strip from 300 megahertz to 6 gigahertz. The two ISM allocations are shaded. Currently showing the ${link.label} case: ${link.band}.`}
         >
@@ -49,11 +49,11 @@ export default function RadioSlide({ link, onLink, stage }) {
               y={yTop}
               width={Math.max(sx(b.hi) - sx(b.lo), 2.5)}
               height={yBot - yTop}
-              className="fill-ink/12"
+              className="fill-onyx/12"
             />
           ))}
 
-          <line x1={PAD.l} y1={yBot} x2={W - PAD.r} y2={yBot} className="stroke-line-strong" strokeWidth="1" />
+          <line x1={PAD.l} y1={yBot} x2={W - PAD.r} y2={yBot} className="stroke-onyx/25" strokeWidth="1" />
 
           {/* Frequency ticks, log spaced. */}
           {TICKS.map((f) => (
@@ -69,8 +69,8 @@ export default function RadioSlide({ link, onLink, stage }) {
               carries no magnitude, so every stem is drawn the same height. */}
           {link.marks.map((f, i) => (
             <g key={`${f}-${i}`}>
-              <line x1={sx(f)} y1={yBot} x2={sx(f)} y2={yTop + 5} className="stroke-signal" strokeWidth="2" strokeLinecap="round" />
-              <circle cx={sx(f)} cy={yTop + 5} r="2.5" className="fill-signal" />
+              <line x1={sx(f)} y1={yBot} x2={sx(f)} y2={yTop + 5} className="stroke-jetstream" strokeWidth="2" strokeLinecap="round" />
+              <circle cx={sx(f)} cy={yTop + 5} r="2.5" className="fill-jetstream" />
             </g>
           ))}
 
@@ -89,11 +89,11 @@ export default function RadioSlide({ link, onLink, stage }) {
 
         <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
           <span className="inline-flex items-center gap-2">
-            <span aria-hidden="true" className="block h-2.5 w-2.5 bg-ink/25" />
+            <span aria-hidden="true" className="block h-2.5 w-2.5 bg-onyx/25" />
             <span className="text-[12px] text-ink-2">ISM allocations</span>
           </span>
           <span className="inline-flex items-center gap-2">
-            <span aria-hidden="true" className="block h-2.5 w-[3px] bg-signal" />
+            <span aria-hidden="true" className="block h-2.5 w-[3px] bg-jetstream" />
             <span className="text-[12px] text-ink-2">Emitters on the direction-finding bearing</span>
           </span>
           <span className="font-mono text-[11px] text-ink-3">{link.band}</span>
@@ -109,7 +109,7 @@ export default function RadioSlide({ link, onLink, stage }) {
                 onClick={() => onLink(l.id)}
                 aria-pressed={l.id === link.id}
                 className={`border px-3 py-3 text-left transition-colors duration-300 ${
-                  l.id === link.id ? 'border-line-strong bg-shale-2 text-ink' : 'border-line text-ink-3 hover:border-line-strong hover:text-ink-2'
+                  l.id === link.id ? 'border-onyx/25 bg-cloud-2 text-onyx' : 'border-onyx/15 text-ink-3 hover:border-onyx/25 hover:text-ink-2'
                 }`}
               >
                 <span className="block font-mono text-[11.5px] leading-tight">{l.label}</span>
@@ -119,8 +119,8 @@ export default function RadioSlide({ link, onLink, stage }) {
           </div>
         </div>
 
-        <div className="mt-6 border border-line p-4">
-          <p className="text-[13px] leading-relaxed text-ink">{link.meaning}</p>
+        <div className="mt-6 border border-onyx/15 p-4">
+          <p className="text-[13px] leading-relaxed text-onyx">{link.meaning}</p>
           <p className="mt-2 text-[13px] leading-relaxed text-ink-2">{link.implication}</p>
           <p className="mt-3 font-mono text-[11px] text-ink-3">
             Link risk {link.risk.toFixed(2)}. Flows straight into the threat score on the last slide.
@@ -129,7 +129,7 @@ export default function RadioSlide({ link, onLink, stage }) {
       </div>
 
       <div className="lg:col-span-5">
-        <div className="border-l border-line-strong pl-4 sm:pl-5">
+        <div className="border-l border-onyx/25 pl-4 sm:pl-5">
           <p className="label mb-2 text-ink-2">Corrected design</p>
           <p className="max-w-[60ch] text-[13.5px] leading-relaxed text-ink-2">
             RF runs in parallel, not as a gate. It contributes an early bearing cue and a link-type attribute on an already confirmed
@@ -137,7 +137,7 @@ export default function RadioSlide({ link, onLink, stage }) {
           </p>
         </div>
 
-        <div className="mt-6 border-l border-line-strong pl-4 sm:pl-5">
+        <div className="mt-6 border-l border-onyx/25 pl-4 sm:pl-5">
           <p className="label mb-2 text-ink-2">Legal position</p>
           <p className="max-w-[60ch] text-[13.5px] leading-relaxed text-ink-2">{stage.legal}</p>
         </div>

@@ -3,33 +3,34 @@
  *
  * PALETTE NOTE
  * ------------
- * The page brand is locked to one accent (Signal Red) on an off-black canvas,
- * so charts here do not carry a general categorical palette. Two patterns cover
- * every figure on the page:
+ * DESIGN.md gives the system four colours, and Jetstream Blue is the only
+ * chromatic one. So charts here carry no general categorical palette. Two
+ * patterns cover every figure:
  *
- *   Emphasis      one series in the accent, the rest in neutral. This is the
- *                 documented move when the story is one series rather than
- *                 several identities. Identity never rests on colour alone: a
- *                 legend is present and the marks carry direct end-labels.
+ *   Emphasis      one series in Jetstream, the rest in a Stratosphere-family
+ *                 neutral. The documented move when the story is one series
+ *                 rather than several identities. Identity never rests on
+ *                 colour alone: a legend is present and marks are direct-
+ *                 labelled. Both steps clear 3:1 on the Cloud surface.
  *
- *   Ordinal ramp  a single-hue neutral ramp for genuinely ordered segments
- *                 (pipeline steps in time, evidence contributions to one
- *                 score). Both ramps below were checked with the validator
- *                 against surface #08090A and pass all four ordinal checks:
+ *   Ordinal ramp  a single-hue Stratosphere ramp for genuinely ordered
+ *                 segments. Both ramps were checked with the validator against
+ *                 surface #ffffff and pass all four ordinal checks:
  *
- *     4 step  #F2F3F4 #C6CBD0 #9AA1A8 #6E767E   light end 4.32:1 vs surface
- *     7 step  #F2F3F4 ... #626C77                light end 3.73:1 vs surface
+ *     4 step  #3c3a4a ... #b5b3bf   light end 2.07:1 vs surface
+ *     7 step  #2f2d3b ... #b2afbb   light end 2.16:1 vs surface
  *
  * Every figure also ships a table view, so no value is reachable only by
  * hovering or only by reading a colour.
  */
 
-export const SURFACE = '#08090a';
-export const ACCENT = '#ff2936';
-export const NEUTRAL = '#8e959c';
+export const SURFACE = '#ffffff';
+export const ACCENT = '#001489';
+export const NEUTRAL = '#7b7889';
+export const ONYX = '#000000';
 
-export const RAMP_4 = ['#f2f3f4', '#c6cbd0', '#9aa1a8', '#6e767e'];
-export const RAMP_7 = ['#f2f3f4', '#dadee2', '#c2c7cd', '#aab1b8', '#929aa3', '#7a838d', '#626c77'];
+export const RAMP_4 = ['#3c3a4a', '#605d72', '#8a879a', '#b5b3bf'];
+export const RAMP_7 = ['#2f2d3b', '#434151', '#585566', '#6d6a7c', '#847f93', '#9b97a8', '#b2afbb'];
 
 /** The 2px surface gap that separates touching marks. Never a stroke. */
 export const GAP = 2;

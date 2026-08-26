@@ -1,77 +1,77 @@
-# Freshman — Style Reference
-> cinema title card on black velvet
+# Heart Aerospace — Style Reference
+> monumental type drifting through cloud-level gradient skies — the brand reads like an engineering manifesto printed on atmosphere.
 
-**Theme:** dark
+**Theme:** light
 
-Freshman runs a near-black canvas with almost no color noise — the white type and the lone red accent do all the heavy lifting. The visual language borrows from high-end print and cinema: a massive italicized wordmark anchors every screen, type is set ultra-light (weight 200) in Editorial New and tight in Altform, and a thin horizontal project ticker acts as the page's spine. Surfaces are flat with no shadows or gradients; hierarchy comes from scale and weight contrast, not elevation. Interaction is restrained — a single + MENU trigger, bracket-wrapped editorial labels, and a project reel that feels like a film festival credit roll rather than a SaaS nav.
+Heart Aerospace uses a monumental-typography-over-atmospheric-sky language: the brand communicates through oversized type and full-bleed aviation photography, with almost no decorative UI chrome. The palette is nearly monochrome — a muted stratosphere purple-gray anchors atmospheric sections, a deep jetstream blue punctuates outlined actions, and black/white carry all structural weight. Every screen should feel like a single composition: type the subject, photography the environment, negative space the luxury. There are no cards, no shadows, no rounded surfaces, no gradients beyond the sky atmosphere — the design earns its restraint by letting a 156px display headline and a photograph do all the work.
 
 ## Tokens — Colors
 
 | Name | Value | Token | Role |
 |------|-------|-------|------|
-| Pure White | `#ffffff` | `--color-pure-white` | Primary text, logotype fill, border strokes, and the dominant foreground on the dark canvas — carries 92% of all color instances |
-| Carbon Black | `#000000` | `--color-carbon-black` | Base canvas and primary background — the default surface for every page |
-| Charcoal Shale | `#101010` | `--color-charcoal-shale` | Secondary surface for icon wells, sub-panels, and slight tonal lift above the pure-black canvas |
-| Signal Red | `#ff2936` | `--color-signal-red` | Sparingly-applied accent for active states, marquee highlights, and high-emphasis punctuation — used as a single saturated note against the monochrome system |
+| Stratosphere | `#716e85` | `--color-stratosphere` | Hero and section atmospheric backgrounds, sky gradient origin, the signature non-neutral surface that carries brand mood |
+| Jetstream Blue | `#001489` | `--color-jetstream-blue` | Outlined/ghost action borders, link text, image accent borders — the only chromatic accent, used as outlined-link color and focused-frame treatment, never as a filled button background |
+| Onyx | `#000000` | `--color-onyx` | Primary text, structural borders, footer background, partner logo fills |
+| Cloud | `#ffffff` | `--color-cloud` | Inverse text on dark and gradient backgrounds, content section canvas, navigation text on hero, gradient endpoint |
 
 ## Tokens — Typography
 
-### Editorial New — Hero and headline display — the ultralight weight 200 is anti-convention; combined with the 20px breakpoint it reads as editorial print rather than web UI · `--font-editorial-new`
-- **Substitute:** Cormorant Garamond, Playfair Display
-- **Weights:** 200
-- **Sizes:** 16px, 20px
-- **Line height:** 1.00, 1.25
-- **Letter spacing:** -0.01em
-- **Role:** Hero and headline display — the ultralight weight 200 is anti-convention; combined with the 20px breakpoint it reads as editorial print rather than web UI
+### NeueHaasText — NeueHaasText — detected in extracted data but not described by AI · `--font-neuehaastext`
+- **Weights:** 400, 600
+- **Sizes:** 18px
+- **Line height:** 1, 1.3
+- **Letter spacing:** -0.01
+- **Role:** NeueHaasText — detected in extracted data but not described by AI
 
-### TT Firs Neue — Workhorse UI and body sans — the only geometric grotesque in the system, anchors the project ticker labels, menu trigger, and utility text · `--font-tt-firs-neue`
-- **Substitute:** Inter, Neue Haas Grotesk, Söhne
-- **Weights:** 400
-- **Sizes:** 16px
+### NeueHaasGroteskDisplay — Monumental display headlines (ES-30 wordmark, section showstoppers) — the weight 600 at 156px with -0.02em tracking is the brand's signature voice, engineered for aerospace-scale moments that fill the viewport · `--font-neuehaasgroteskdisplay`
+- **Substitute:** Inter Display Bold, Helvetica Neue Bold, or Söhne Breit Bold
+- **Weights:** 600
+- **Sizes:** 
 - **Line height:** 1.00
-- **Role:** Workhorse UI and body sans — the only geometric grotesque in the system, anchors the project ticker labels, menu trigger, and utility text
+- **Letter spacing:** -0.02em
+- **Role:** Monumental display headlines (ES-30 wordmark, section showstoppers) — the weight 600 at 156px with -0.02em tracking is the brand's signature voice, engineered for aerospace-scale moments that fill the viewport
 
-### Altform — Compact meta and condensed labels — tight 0.86–0.88 line-height and -0.03em tracking make it read like a festival credit roll · `--font-altform`
-- **Substitute:** Druk, Tungsten, Bebas Neue
-- **Weights:** 400, 700
-- **Sizes:** 14px, 16px
-- **Line height:** 0.86, 0.88
-- **Letter spacing:** -0.03em
-- **Role:** Compact meta and condensed labels — tight 0.86–0.88 line-height and -0.03em tracking make it read like a festival credit roll
+### NeueHaasGroteskText — All UI and body text — navigation links, body copy, footer links, captions. Weight 400 is the default reading voice; weight 600 for subheadings and emphasized nav. The -0.01em tracking at 18px is subtle but consistent — tighter than browser default, which is the Ne Haas family hallmark · `--font-neuehaasgrotesktext`
+- **Substitute:** Inter, Helvetica Neue, or Söhne
+- **Weights:** 400, 600
+- **Sizes:** 
+- **Line height:** 1.30
+- **Letter spacing:** -0.01em
+- **Role:** All UI and body text — navigation links, body copy, footer links, captions. Weight 400 is the default reading voice; weight 600 for subheadings and emphasized nav. The -0.01em tracking at 18px is subtle but consistent — tighter than browser default, which is the Ne Haas family hallmark
 
-### Wasted Year — Signature editorial flourishes — bracket-wrapped taglines and small accent phrases; its hand-set quality is used for personality, not information density · `--font-wasted-year`
-- **Substitute:** Caveat, Reenie Beanie
-- **Weights:** 400
-- **Sizes:** 12px, 14px, 17px, 20px
-- **Line height:** 0.86, 0.94, 1.00, 1.25
-- **Letter spacing:** -0.0100em
-- **Role:** Signature editorial flourishes — bracket-wrapped taglines and small accent phrases; its hand-set quality is used for personality, not information density
+### NeueHaasDisplay — NeueHaasDisplay — detected in extracted data but not described by AI · `--font-neuehaasdisplay`
+- **Weights:** 600
+- **Sizes:** 46px, 156px
+- **Line height:** 1
+- **Letter spacing:** -0.02
+- **Role:** NeueHaasDisplay — detected in extracted data but not described by AI
 
 ### Type Scale
 
 | Role | Size | Line Height | Letter Spacing | Token |
 |------|------|-------------|----------------|-------|
-| caption | 12px | 1 | — | `--text-caption` |
-| body-sm | 14px | 1 | — | `--text-body-sm` |
-| body | 17px | 1 | — | `--text-body` |
-| body-lg | 20px | 1 | — | `--text-body-lg` |
+| body | 18px | 1.3 | -0.18px | `--text-body` |
+| heading-sm | 46px | 1 | -0.92px | `--text-heading-sm` |
+| display | 156px | 1 | -3.12px | `--text-display` |
 
 ## Tokens — Spacing & Shapes
 
 **Base unit:** 4px
 
-**Density:** compact
+**Density:** comfortable
 
 ### Spacing Scale
 
 | Name | Value | Token |
 |------|-------|-------|
-| 4 | 4px | `--spacing-4` |
-| 5 | 5px | `--spacing-5` |
-| 7 | 7px | `--spacing-7` |
-| 8 | 8px | `--spacing-8` |
-| 12 | 12px | `--spacing-12` |
+| 18 | 18px | `--spacing-18` |
 | 20 | 20px | `--spacing-20` |
+| 28 | 28px | `--spacing-28` |
+| 32 | 32px | `--spacing-32` |
+| 35 | 35px | `--spacing-35` |
+| 40 | 40px | `--spacing-40` |
+| 46 | 46px | `--spacing-46` |
+| 70 | 70px | `--spacing-70` |
 
 ### Border Radius
 
@@ -84,120 +84,110 @@ Freshman runs a near-black canvas with almost no color noise — the white type 
 
 ### Layout
 
-- **Section gap:** 48-80px
-- **Card padding:** 12-20px
-- **Element gap:** 12px
+- **Section gap:** 70px
+- **Element gap:** 18-20px
 
 ## Components
 
-### Hero Wordmark
-**Role:** Brand identity anchor — the primary visual element on the dark canvas
+### Transparent Hero Navigation
+**Role:** Primary site navigation overlaid on atmospheric hero
 
-Full-bleed 'freshman' logotype, set ultra-large in italic Editorial New weight 200, white (#ffffff) fill on Carbon Black (#000000). Letter-spacing -0.01em. A small registered-trademark ® sits at the upper-right of the mark. No background, no border, no shadow — the wordmark is the only object on screen.
+No background, no border, no fill. Heart Aerospace logo (aircraft icon + wordmark, ~120px wide) anchored left, text links right-aligned (Our mission, Company, ES-30™, Newsroom, Careers, Media bank, Contact). Links in Cloud #ffffff at 18px weight 400 with 28px left margins between items. Sits directly on the gradient/photograph with no visual separation.
 
-### Project Reel Ticker
-**Role:** Persistent bottom band showcasing latest work like a film festival credit roll
+### Full-Bleed Atmospheric Hero
+**Role:** Brand introduction section with photography and overlay headline
 
-Full-bleed horizontal bar anchored to the viewport bottom. Pure Black (#000000) background with a 1px top hairline in White (#ffffff). Items arranged in a single row with 12px column gaps; each item pairs a small thumbnail (Altform, condensed, weight 700) with a project title (TT Firs Neue, 14-16px, weight 400) and a secondary label (TT Firs Neue, 12px, 0.86 line-height, uppercase). 20px vertical padding, zero radius.
+Edge-to-edge aviation photograph (aircraft above clouds) with a linear gradient overlay from Stratosphere #716e85 at top fading to lighter tones. No padding constraint — image fills viewport. Headline anchored to bottom-left in Cloud #ffffff, NeueHaasGroteskDisplay at ~120-156px, -0.02em tracking, line-height 1.0. 40px left padding from viewport edge.
 
-### Menu Trigger
-**Role:** Primary navigation entry point
+### Monumental Display Section
+**Role:** Product naming or section showstopper (e.g. 'ES-30')
 
-Top-right 'MENU' label prefixed by a + glyph, set in TT Firs Neue 16px weight 400 in White (#ffffff). No background, no border — a bare typographic control. Inherits the 'all type, no chrome' philosophy of the system.
+Full-bleed gradient background (Stratosphere #716e85 to Cloud #ffffff, linear, top to bottom). Single NeueHaasGroteskDisplay word in Cloud #ffffff at 156px, weight 600, -0.02em tracking, filling 80%+ of viewport width. No supporting copy in the same viewport — the type IS the content. Product imagery enters from the bottom edge as a subtle reveal.
 
-### Brand Glyph
-**Role:** Persistent mark in the upper-left corner
+### Outlined Ghost Link
+**Role:** Primary interactive accent — navigation CTA, external links, focused treatments
 
-A small hash/cross-like symbol in White (#ffffff) on the Black canvas. Sits at the same cap height as the MENU trigger, anchoring the top bar in quiet symmetry. Likely set in TT Firs Neue or a custom icon font, ~16px.
+1-2px border in Jetstream Blue #001489, no background fill, Cloud or Onyx text inside. Text in NeueHaasGroteskText 18px weight 400. Zero radius. Used for link borders (48 occurrences in data) and image frames (44 occurrences) — this is a bordered/outlined action style, never a filled button.
 
-### Year Counter
-**Role:** Cinematic page-position indicator
+### Partner Logo Grid
+**Role:** Social proof — investors, airline partners, institutional backers
 
-Centered '2025' string set in Altform weight 400 at 14px with 0.88 line-height and -0.03em tracking in White (#ffffff). Reads as a chapter marker; updates per scroll position to mimic a film leader countdown.
+Cloud #ffffff background section. 5-column grid wrapping to 3 rows, generous 40px+ vertical gap between rows. All logos rendered in Onyx #000000 monochrome (original brand colors stripped). Logos centered within their grid cells at uniform optical size. No borders, no cards, no background tiles.
 
-### Editorial Tagline Block
-**Role:** Voice/mission statement with typographic personality
+### Onyx Footer
+**Role:** Terminal site navigation, social links, and corporate address
 
-Two stacked lines of body text in TT Firs Neue 16px weight 400, White (#ffffff), centered, max-width ~600px. Followed by a bracket-wrapped Wasted Year phrase at 14–17px — the handwritten font transforms the tagline into a signed autograph.
+Solid Onyx #000000 background, full-bleed. Three-column layout: Navigation (internal links), Follow (social platforms), Address (201 Nevada St Suite B, El Segundo, CA 90245). Column headers in Cloud #ffffff weight 600, list items weight 400. 20px vertical padding per link. 40px horizontal section padding. Small bottom-left logo mark in Cloud as a closing signature.
 
-### Cookie Consent Strip
-**Role:** Bottom-right regulatory notice
+### Section Headline (Cloud Canvas)
+**Role:** Content section titles on white background pages
 
-Minimal pill-less bar in Charcoal Shale (#101010) with 1px White (#ffffff) hairline border, ~12px text in TT Firs Neue, uppercase tracking. Rounded zero. Sits flush to the viewport edge, never centered — treated as utility, not design.
-
-### Project Item Cell
-**Role:** Individual entry inside the project reel
-
-Three-line vertical stack: uppercase project name (TT Firs Neue 16px, weight 400, White), short sub-label (TT Firs Neue 12px, Altform 0.88 line-height, White at ~70% perceived opacity), and optional thumbnail to the left at ~80px tall. No border, no background tile — text sits directly on the Black bar.
-
-### Thin Hairline Divider
-**Role:** Section separator — the only structural chrome in the system
-
-1px horizontal line in White (#ffffff) at 70-100% opacity. Used between the hero and ticker, and between any stacked zones. Zero radius, zero shadow.
+NeueHaasGroteskDisplay 46px weight 600, -0.02em tracking, Onyx #000000 color, line-height 1.0. Sits with 46px margin-bottom from body content. Left-aligned, 40px from container edge.
 
 ## Do's and Don'ts
 
 ### Do
-- Set the wordmark at 200 weight italic in Editorial New — never bold, never regular; the ultralight is the signature
-- Use only #ffffff text on #000000 canvas; treat the 1px white hairline as the only structural divider allowed
-- Anchor the project reel to the viewport bottom on every page — it functions as the site's navigation spine
-- Pair the body description (TT Firs Neue 16px) with a bracket-wrapped Wasted Year tagline directly beneath it; the handwriting-font punctuation is non-optional
-- Use #ff2936 for at most one element per viewport — it is punctuation, not paint
-- Set compact UI labels (reel items, counters) in Altform with 0.86-0.88 line-height and -0.03em tracking for the festival-credit-roll rhythm
-- Keep the MENU trigger as a bare typographic label — no border, no background, no icon button chrome
+- Set display headlines at 156px in NeueHaasGroteskDisplay weight 600 with -0.02em tracking — this scale is the brand's signature and should not be reduced for non-product pages
+- Use the linear gradient from Stratosphere #716e85 to Cloud #ffffff for all atmospheric/hero section backgrounds
+- Render all partner and third-party logos in monochrome Onyx #000000 on light surfaces — never preserve original logo colors
+- Keep all interactive elements as outlined/ghost (Jetstream Blue #001489 border, no fill) — never introduce filled buttons with backgrounds
+- Set all border-radius to 0 — this system has no rounded surfaces anywhere
+- Use Cloud #ffffff text on Stratosphere/Onyx surfaces; use Onyx #000000 text only on Cloud surfaces
+- Anchor headlines to the left edge with 40px padding from viewport — never center display type
 
 ### Don't
-- Do not introduce shadows, gradients, or elevation of any kind — flatness is the system
-- Do not add card backgrounds or rounded corners; all surfaces are 0px radius on the black canvas
-- Do not use bold or semibold weights for headlines — the weight 200 Editorial New is the anti-convention that defines the brand
-- Do not use #ff2936 as a button fill or large background block — it loses all impact if used at scale
-- Do not add a secondary navigation, breadcrumbs, or page tabs — the MENU trigger and the reel are the entire IA
-- Do not set body copy above 16px or below 14px — the type scale is deliberately tight
-- Do not alternate between light and dark sections; the page is uniformly dark, depth comes from type scale not surface color
+- Do not use Jetstream Blue #001489 as a filled button background — it is an outlined-action color only (ACTION_BACKGROUND=0 in the data)
+- Do not introduce card components with padding, borders, or shadows — the system is flat and full-bleed
+- Do not add border-radius to buttons, inputs, tags, or images — every corner is sharp
+- Do not use color for section differentiation — the palette is intentionally three colors plus white, repetition is the point
+- Do not place body copy directly on the Stratosphere #716e85 background — it fails contrast (2.9:1 with Jetstream Blue, 4.3:1 with Onyx); only Cloud #ffffff text survives on atmospheric surfaces
+- Do not add drop shadows or elevation effects — the design language is flat, depth comes from photography and gradient not from CSS shadows
+- Do not use decorative icons or illustrations — the only mark is the Heart Aerospace aircraft logo
 
 ## Surfaces
 
 | Level | Name | Value | Purpose |
 |-------|------|-------|---------|
-| 1 | Carbon Black | `#000000` | Primary page canvas — the dominant surface covering the viewport |
-| 2 | Charcoal Shale | `#101010` | Subtle elevation for utility elements like the cookie consent bar; barely perceptible shift above the canvas |
-
-## Elevation
-
-The system intentionally avoids shadows and gradients. Depth is communicated exclusively through type scale, weight contrast, and the two-step surface stack (#000000 → #101010). This is a deliberate editorial-print decision — shadows would make the screen feel like software; flatness makes it feel like cinema.
+| 0 | Atmospheric Canvas | `#716e85` | Full-bleed hero and feature sections — the gradient origin for sky photography overlays |
+| 1 | Cloud Canvas | `#ffffff` | Content sections below the fold — partner grids, article bodies, secondary pages |
+| 2 | Onyx Footer | `#000000` | Terminal footer surface for navigation, social, and address columns |
 
 ## Imagery
 
-Imagery is almost absent from the main canvas. Photography appears only as small horizontal thumbnails inside the project reel ticker — tight, cinematic crops around 80px tall with no rounded corners and no overlay treatments. The visual identity is driven entirely by the oversized italic wordmark, ultra-light editorial type, and the vertical rhythm of bracketed handwritten flourishes. No illustration, no 3D, no decorative gradients — the wordmark IS the imagery.
+Photography is the primary visual medium — full-bleed aviation photography dominates the hero, showing the ES-30 aircraft in flight above clouds at golden-hour sunset. Treatment is atmospheric and aspirational: high-altitude perspective, soft natural light, the aircraft positioned small within vast sky to emphasize scale and environment over product detail. No lifestyle photography, no people, no ground-level shots. Logos in the partner grid are stripped to monochrome Onyx — original brand color is always removed. There are no illustrations, no icons beyond the minimal logo mark, no 3D renders, no decorative graphics. When photography ends, white space and type take over.
+
+## Layout
+
+Full-bleed edge-to-edge design with no max-width container — every section fills the viewport. The page is a vertical sequence of atmospheric bands: full-bleed gradient/photography hero → gradient display section (ES-30) → white content sections with partner grid → Onyx terminal footer. There is no centered narrow column, no asymmetric split layouts, no card grids with padding — the layout grammar is 'band, headline, photograph, repeat.' Navigation is a transparent overlay on the hero only. Content alignment is left-edge anchored (40px from viewport) for headlines, centered for logo grids. Vertical rhythm is generous: 70px section gaps, 40px content padding, plenty of empty atmosphere between type moments. The layout is architectural — each screen is a single composition, not a collection of components.
 
 ## Agent Prompt Guide
 
 **Quick Color Reference**
-- canvas/background: #000000
-- primary text: #ffffff
-- secondary surface: #101010
-- hairline border: #ffffff (1px)
-- accent / active state: #ff2936
-- primary action: no distinct CTA color
+- text: #000000 (Onyx)
+- background: #ffffff (Cloud)
+- atmospheric hero/section: #716e85 (Stratosphere)
+- border/footer: #000000 (Onyx)
+- accent (outlined actions, link borders, image frames): #001489 (Jetstream Blue)
+- primary action: #001489 (outlined action border)
 
-**3-5 Example Component Prompts**
+**Example Component Prompts**
 
-1. *Hero wordmark screen*: full-viewport Carbon Black (#000000) background. Center a single italic 'freshman' logotype in Editorial New weight 200, white (#ffffff), sized to fill ~60% of the viewport width, letter-spacing -0.01em. Below it, a two-line description in TT Firs Neue 16px weight 400 white, centered, max-width 600px. Beneath that, a bracket-wrapped tagline in Wasted Year 14px white.
+1. *Atmospheric hero section:* Full-bleed section, no max-width. Linear gradient background from #716e85 at top fading to #ffffff at 65%. Headline 'Electrifying regional air travel' in NeueHaasGroteskDisplay, 120px, weight 600, color #ffffff, letter-spacing -0.02em, line-height 1.0, anchored 40px from left edge and bottom of viewport. No card, no shadow, no border.
 
-2. *Project reel ticker*: pinned bar at the viewport bottom, Carbon Black (#000000) background, 1px white (#ffffff) top border. Single row of project items, 12px column gaps, 20px vertical padding. Each item = uppercase project name (TT Firs Neue 16px weight 400 white) stacked over a sub-label (TT Firs Neue 12px, line-height 0.88, white at 70% perceived opacity). Zero radius on all elements.
+2. *Monumental product display:* Full-viewport section, gradient background #716e85 → #ffffff (top to bottom). Single word 'ES-30' in NeueHaasGroteskDisplay, 156px, weight 600, #ffffff, letter-spacing -0.02em, line-height 1.0, filling ~80% of viewport width. No body copy in the same viewport.
 
-3. *Year counter*: centered horizontally, positioned in the lower third of the viewport. Set '2025' in Altform 14px weight 400 white, line-height 0.88, letter-spacing -0.03em. No background, no border.
+3. *Outlined ghost link button:* Transparent background, 1.5px solid border in #001489 (Jetstream Blue). Text in NeueHaasGroteskText, 18px, weight 400, color #000000. Zero border-radius. Padding 12px 24px. No hover fill — color shifts to #001489 text on white background only.
 
-4. *Top navigation bar*: full-width, Carbon Black background, 20px vertical padding. Left: a small 16px white hash/cross glyph. Right: '+ MENU' in TT Firs Neue 16px weight 400 white. No borders, no background fills, no separators between left and right.
+4. *Partner logo grid:* White #ffffff background. 5-column grid, 40px row gap, logos centered in each cell. All logos rendered in monochrome #000000. No borders, no card backgrounds, no shadows.
 
-5. *Cookie consent strip*: bottom-right corner, Charcoal Shale (#101010) background, 1px white (#ffffff) border, 12px text in TT Firs Neue weight 400, uppercase, white. ~12px padding. Zero radius. Flush to the viewport edge, never centered.
+5. *Onyx footer:* Solid #000000 background, full-bleed. Three columns: Navigation (internal links), Follow (social), Address. Column headers in NeueHaasGroteskText 18px weight 600 #ffffff. List items weight 400 #ffffff, 20px vertical spacing. 40px section padding all sides.
 
 ## Similar Brands
 
-- **Hypebeast** — Same editorial-meets-streetwear sensibility with oversized italic wordmarks on a near-black canvas and a ticker-like feed of content at the bottom
-- **A24 Films** — Cinema-title-card aesthetic — white type on pure black, ultralight editorial headlines, minimal chrome, and the feeling that the brand IS the logotype
-- **Bureau Cool** — Indie creative agencies that use editorial type, custom serifs at weight 200, and near-zero decoration; both treat the homepage as a statement rather than a product page
-- **Buck (studio)** — Production/creative studios with full-bleed dark canvases, restrained type, and project reels that double as the primary navigation rhythm
+- **Boom Supersonic** — Same aerospace-scale display type (200px+ headlines) over full-bleed photography with a nearly monochrome palette — both treat type and photography as the only two design elements
+- **Joby Aviation** — eVTOL competitor with the same restrained palette, oversized product-name typography, and edge-to-edge atmospheric hero sections
+- **Northvolt** — Nordic industrial brand sharing the NeueHaasGrotesk type system, zero-radius flat surfaces, and a single deep-blue accent against monochrome — same engineering-manifesto restraint
+- **Rivian** — Clean industrial branding with monumental type, full-bleed environmental photography, and a near-monochrome palette punctuated by a single deep accent color
 
 ## Quick Start
 
@@ -206,45 +196,46 @@ Imagery is almost absent from the main canvas. Photography appears only as small
 ```css
 :root {
   /* Colors */
-  --color-pure-white: #ffffff;
-  --color-carbon-black: #000000;
-  --color-charcoal-shale: #101010;
-  --color-signal-red: #ff2936;
+  --color-stratosphere: #716e85;
+  --color-jetstream-blue: #001489;
+  --color-onyx: #000000;
+  --color-cloud: #ffffff;
 
   /* Typography — Font Families */
-  --font-editorial-new: 'Editorial New', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-tt-firs-neue: 'TT Firs Neue', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-altform: 'Altform', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-wasted-year: 'Wasted Year', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-neuehaastext: 'NeueHaasText', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-neuehaasgroteskdisplay: 'NeueHaasGroteskDisplay', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-neuehaasgrotesktext: 'NeueHaasGroteskText', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-neuehaasdisplay: 'NeueHaasDisplay', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
   /* Typography — Scale */
-  --text-caption: 12px;
-  --leading-caption: 1;
-  --text-body-sm: 14px;
-  --leading-body-sm: 1;
-  --text-body: 17px;
-  --leading-body: 1;
-  --text-body-lg: 20px;
-  --leading-body-lg: 1;
+  --text-body: 18px;
+  --leading-body: 1.3;
+  --tracking-body: -0.18px;
+  --text-heading-sm: 46px;
+  --leading-heading-sm: 1;
+  --tracking-heading-sm: -0.92px;
+  --text-display: 156px;
+  --leading-display: 1;
+  --tracking-display: -3.12px;
 
   /* Typography — Weights */
-  --font-weight-extralight: 200;
   --font-weight-regular: 400;
-  --font-weight-bold: 700;
+  --font-weight-semibold: 600;
 
   /* Spacing */
   --spacing-unit: 4px;
-  --spacing-4: 4px;
-  --spacing-5: 5px;
-  --spacing-7: 7px;
-  --spacing-8: 8px;
-  --spacing-12: 12px;
+  --spacing-18: 18px;
   --spacing-20: 20px;
+  --spacing-28: 28px;
+  --spacing-32: 32px;
+  --spacing-35: 35px;
+  --spacing-40: 40px;
+  --spacing-46: 46px;
+  --spacing-70: 70px;
 
   /* Layout */
-  --section-gap: 48-80px;
-  --card-padding: 12-20px;
-  --element-gap: 12px;
+  --section-gap: 70px;
+  --element-gap: 18-20px;
 
   /* Named Radii */
   --radius-tags: 0px;
@@ -253,8 +244,9 @@ Imagery is almost absent from the main canvas. Photography appears only as small
   --radius-buttons: 0px;
 
   /* Surfaces */
-  --surface-carbon-black: #000000;
-  --surface-charcoal-shale: #101010;
+  --surface-atmospheric-canvas: #716e85;
+  --surface-cloud-canvas: #ffffff;
+  --surface-onyx-footer: #000000;
 }
 ```
 
@@ -263,33 +255,70 @@ Imagery is almost absent from the main canvas. Photography appears only as small
 ```css
 @theme {
   /* Colors */
-  --color-pure-white: #ffffff;
-  --color-carbon-black: #000000;
-  --color-charcoal-shale: #101010;
-  --color-signal-red: #ff2936;
+  --color-stratosphere: #716e85;
+  --color-jetstream-blue: #001489;
+  --color-onyx: #000000;
+  --color-cloud: #ffffff;
 
   /* Typography */
-  --font-editorial-new: 'Editorial New', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-tt-firs-neue: 'TT Firs Neue', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-altform: 'Altform', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-wasted-year: 'Wasted Year', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-neuehaastext: 'NeueHaasText', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-neuehaasgroteskdisplay: 'NeueHaasGroteskDisplay', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-neuehaasgrotesktext: 'NeueHaasGroteskText', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-neuehaasdisplay: 'NeueHaasDisplay', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
   /* Typography — Scale */
-  --text-caption: 12px;
-  --leading-caption: 1;
-  --text-body-sm: 14px;
-  --leading-body-sm: 1;
-  --text-body: 17px;
-  --leading-body: 1;
-  --text-body-lg: 20px;
-  --leading-body-lg: 1;
+  --text-body: 18px;
+  --leading-body: 1.3;
+  --tracking-body: -0.18px;
+  --text-heading-sm: 46px;
+  --leading-heading-sm: 1;
+  --tracking-heading-sm: -0.92px;
+  --text-display: 156px;
+  --leading-display: 1;
+  --tracking-display: -3.12px;
 
   /* Spacing */
-  --spacing-4: 4px;
-  --spacing-5: 5px;
-  --spacing-7: 7px;
-  --spacing-8: 8px;
-  --spacing-12: 12px;
+  --spacing-18: 18px;
   --spacing-20: 20px;
+  --spacing-28: 28px;
+  --spacing-32: 32px;
+  --spacing-35: 35px;
+  --spacing-40: 40px;
+  --spacing-46: 46px;
+  --spacing-70: 70px;
 }
 ```
+@theme {
+  /* Colors */
+  --color-stratosphere: #716e85;
+  --color-jetstream-blue: #001489;
+  --color-onyx: #000000;
+  --color-cloud: #ffffff;
+
+  /* Typography */
+  --font-neuehaastext: 'NeueHaasText', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-neuehaasgroteskdisplay: 'NeueHaasGroteskDisplay', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-neuehaasgrotesktext: 'NeueHaasGroteskText', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-neuehaasdisplay: 'NeueHaasDisplay', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Typography — Scale */
+  --text-body: 18px;
+  --leading-body: 1.3;
+  --tracking-body: -0.18px;
+  --text-heading-sm: 46px;
+  --leading-heading-sm: 1;
+  --tracking-heading-sm: -0.92px;
+  --text-display: 156px;
+  --leading-display: 1;
+  --tracking-display: -3.12px;
+
+  /* Spacing */
+  --spacing-18: 18px;
+  --spacing-20: 20px;
+  --spacing-28: 28px;
+  --spacing-32: 32px;
+  --spacing-35: 35px;
+  --spacing-40: 40px;
+  --spacing-46: 46px;
+  --spacing-70: 70px;
+}

@@ -26,14 +26,14 @@ function DetectionOverlay() {
 
   return (
     <svg viewBox="0 0 100 70" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden="true">
-      <rect x={box.x} y={box.y} width={box.w} height={box.h} className="fill-signal/8 stroke-signal" strokeWidth="0.4" />
+      <rect x={box.x} y={box.y} width={box.w} height={box.h} className="fill-jetstream/8 stroke-jetstream" strokeWidth="0.4" />
       {corners.map(([cx, cy, dx, dy], i) => (
-        <g key={i} className="stroke-signal" strokeWidth="1">
+        <g key={i} className="stroke-jetstream" strokeWidth="1">
           <line x1={cx} y1={cy} x2={cx + dx * tick} y2={cy} />
           <line x1={cx} y1={cy} x2={cx} y2={cy + dy * tick} />
         </g>
       ))}
-      <text x={box.x} y={box.y - 2.4} className="fill-signal font-mono" style={{ fontSize: 3.4, letterSpacing: '0.06em' }}>
+      <text x={box.x} y={box.y - 2.4} className="fill-jetstream font-mono" style={{ fontSize: 3.4, letterSpacing: '0.06em' }}>
         drone 0.94
       </text>
       <text x={box.x + box.w} y={box.y + box.h + 4.4} textAnchor="end" className="fill-ink-3 font-mono" style={{ fontSize: 2.9 }}>
@@ -66,7 +66,7 @@ export default function DetectionSlide({ stage }) {
               <li
                 key={f}
                 className={`border px-2 py-1.5 font-mono text-[11px] leading-none ${
-                  f === 'fixed_wing_small' ? 'border-line-strong text-ink' : 'border-line text-ink-3'
+                  f === 'fixed_wing_small' ? 'border-onyx/25 text-onyx' : 'border-onyx/15 text-ink-3'
                 }`}
               >
                 {f}
@@ -84,7 +84,7 @@ export default function DetectionSlide({ stage }) {
         <Meta>Metrics to report</Meta>
         <dl className="mt-3">
           {PLACEHOLDER.detectionMetrics.map((m, i) => (
-            <div key={m.metric} className={`flex items-baseline justify-between gap-4 py-2.5 ${i === 0 ? '' : 'border-t border-line'}`}>
+            <div key={m.metric} className={`flex items-baseline justify-between gap-4 py-2.5 ${i === 0 ? '' : 'border-t border-onyx/15'}`}>
               <dt className="min-w-0 text-[12.5px] leading-snug text-ink-2">
                 {m.metric}
                 <span className="block text-[11.5px] text-ink-3">{m.note}</span>

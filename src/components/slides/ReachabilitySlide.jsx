@@ -45,7 +45,7 @@ export default function ReachabilitySlide({ vMax, rMin, horizon, onVMax, onRMin,
       <div className="xl:col-span-3">
         <svg
           viewBox={`0 0 ${W} ${H}`}
-          className="w-full border border-line bg-shale/40"
+          className="w-full border border-onyx/15 bg-cloud-2"
           role="img"
           aria-label={`Plan view of the notional station with the reachable set at ${horizon} seconds. ${atRisk.length} of ${assets.length} named assets fall inside it.`}
         >
@@ -66,7 +66,7 @@ export default function ReachabilitySlide({ vMax, rMin, horizon, onVMax, onRMin,
             </text>
           </g>
 
-          <path d={toPath(PERIMETER, project)} fill="none" className="stroke-line-strong" strokeWidth="0.9" />
+          <path d={toPath(PERIMETER, project)} fill="none" className="stroke-onyx/25" strokeWidth="0.9" />
 
           {BASE_ASSETS.map((a) => {
             const flagged = atRisk.some((r) => r.id === a.id);
@@ -74,7 +74,7 @@ export default function ReachabilitySlide({ vMax, rMin, horizon, onVMax, onRMin,
               <path
                 key={a.id}
                 d={toPath(a.polygon, project)}
-                className={flagged ? 'fill-signal/16 stroke-signal' : 'fill-ink/6 stroke-ink-3'}
+                className={flagged ? 'fill-jetstream/16 stroke-jetstream' : 'fill-onyx/6 stroke-ink-3'}
                 strokeWidth={flagged ? 1 : 0.55}
               />
             );
@@ -87,7 +87,7 @@ export default function ReachabilitySlide({ vMax, rMin, horizon, onVMax, onRMin,
               <path
                 key={h}
                 d={toPath(poly, project)}
-                className="stroke-ink"
+                className="stroke-onyx"
                 fill={outer ? 'currentColor' : 'none'}
                 fillOpacity={outer ? 0.055 : 0}
                 strokeWidth={outer ? 1 : 0.5}
@@ -104,7 +104,7 @@ export default function ReachabilitySlide({ vMax, rMin, horizon, onVMax, onRMin,
                 key={h}
                 x={lx + 4}
                 y={ly - 2}
-                className={outer ? 'fill-ink font-mono' : 'fill-ink-3 font-mono'}
+                className={outer ? 'fill-onyx font-mono' : 'fill-ink-3 font-mono'}
                 style={{ fontSize: 7 }}
               >
                 t+{h}s
@@ -123,7 +123,7 @@ export default function ReachabilitySlide({ vMax, rMin, horizon, onVMax, onRMin,
                 x={ax}
                 y={ay + 2.4}
                 textAnchor="middle"
-                className={flagged ? 'fill-signal font-mono' : 'fill-ink-3 font-mono'}
+                className={flagged ? 'fill-jetstream font-mono' : 'fill-ink-3 font-mono'}
                 style={{ fontSize: 6.2, letterSpacing: '0.06em', paintOrder: 'stroke' }}
                 stroke={SURFACE}
                 strokeWidth="2.2"
@@ -134,10 +134,10 @@ export default function ReachabilitySlide({ vMax, rMin, horizon, onVMax, onRMin,
             );
           })}
 
-          <line x1={tx} y1={ty} x2={nose[0]} y2={nose[1]} className="stroke-ink" strokeWidth="0.8" />
-          <circle cx={tx} cy={ty} r="3.4" className="fill-canvas stroke-ink" strokeWidth="1.3" />
-          <circle cx={tx} cy={ty} r="1.2" className="fill-ink" />
-          <text x={tx} y={ty - 8} textAnchor="middle" className="fill-ink font-mono" style={{ fontSize: 6.4 }}>
+          <line x1={tx} y1={ty} x2={nose[0]} y2={nose[1]} className="stroke-onyx" strokeWidth="0.8" />
+          <circle cx={tx} cy={ty} r="3.4" className="fill-cloud stroke-onyx" strokeWidth="1.3" />
+          <circle cx={tx} cy={ty} r="1.2" className="fill-onyx" />
+          <text x={tx} y={ty - 8} textAnchor="middle" className="fill-onyx font-mono" style={{ fontSize: 6.4 }}>
             {TRACK.id}
           </text>
 
@@ -150,11 +150,11 @@ export default function ReachabilitySlide({ vMax, rMin, horizon, onVMax, onRMin,
 
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
           <span className="inline-flex items-center gap-2">
-            <span aria-hidden="true" className="block h-2.5 w-2.5 border border-signal bg-signal/20" />
+            <span aria-hidden="true" className="block h-2.5 w-2.5 border border-jetstream bg-jetstream/20" />
             <span className="text-[12px] text-ink-2">Inside the set at t+{horizon}s</span>
           </span>
           <span className="inline-flex items-center gap-2">
-            <span aria-hidden="true" className="block h-2.5 w-2.5 border border-ink-3 bg-ink/10" />
+            <span aria-hidden="true" className="block h-2.5 w-2.5 border border-ink-3 bg-onyx/10" />
             <span className="text-[12px] text-ink-2">Clear</span>
           </span>
         </div>
@@ -169,7 +169,7 @@ export default function ReachabilitySlide({ vMax, rMin, horizon, onVMax, onRMin,
               <label htmlFor="rs-v" className="font-mono text-[11.5px] text-ink-2">
                 v_max
               </label>
-              <span className="tnum font-mono text-[15px] text-ink">{vMax.toFixed(1)} m/s</span>
+              <span className="tnum font-mono text-[15px] text-onyx">{vMax.toFixed(1)} m/s</span>
             </div>
             <input
               id="rs-v"
@@ -188,7 +188,7 @@ export default function ReachabilitySlide({ vMax, rMin, horizon, onVMax, onRMin,
               <label htmlFor="rs-r" className="font-mono text-[11.5px] text-ink-2">
                 R_min
               </label>
-              <span className="tnum font-mono text-[15px] text-ink">{rMin.toFixed(0)} m</span>
+              <span className="tnum font-mono text-[15px] text-onyx">{rMin.toFixed(0)} m</span>
             </div>
             <input
               id="rs-r"
@@ -212,7 +212,7 @@ export default function ReachabilitySlide({ vMax, rMin, horizon, onVMax, onRMin,
                   onClick={() => onHorizon(h)}
                   aria-pressed={h === horizon}
                   className={`flex-1 border px-2 py-2 font-mono text-[11.5px] transition-colors duration-300 ${
-                    h === horizon ? 'border-line-strong bg-shale-2 text-ink' : 'border-line text-ink-3 hover:text-ink-2'
+                    h === horizon ? 'border-onyx/25 bg-cloud-2 text-onyx' : 'border-onyx/15 text-ink-3 hover:text-ink-2'
                   }`}
                 >
                   t+{h}s
@@ -231,13 +231,13 @@ export default function ReachabilitySlide({ vMax, rMin, horizon, onVMax, onRMin,
           <Meta>Containment result</Meta>
           <ul className="mt-3">
             {atRisk.map((a) => (
-              <li key={a.id} className="flex items-baseline justify-between gap-4 border-t border-line py-2.5 first:border-t-0">
-                <span className="min-w-0 text-[13px] text-signal">{a.name}</span>
-                <span className="tnum shrink-0 font-mono text-[12px] text-signal">reachable at {a.firstReachableS.toFixed(1)} s</span>
+              <li key={a.id} className="flex items-baseline justify-between gap-4 border-t border-onyx/15 py-2.5 first:border-t-0">
+                <span className="min-w-0 text-[13px] text-jetstream">{a.name}</span>
+                <span className="tnum shrink-0 font-mono text-[12px] text-jetstream">reachable at {a.firstReachableS.toFixed(1)} s</span>
               </li>
             ))}
             {clear.map((a) => (
-              <li key={a.id} className="flex items-baseline justify-between gap-4 border-t border-line py-2.5">
+              <li key={a.id} className="flex items-baseline justify-between gap-4 border-t border-onyx/15 py-2.5">
                 <span className="min-w-0 text-[13px] text-ink-3">{a.name}</span>
                 <span className="shrink-0 font-mono text-[12px] text-ink-3">
                   {a.firstReachableS == null ? 'clear' : `${a.firstReachableS.toFixed(1)} s`}

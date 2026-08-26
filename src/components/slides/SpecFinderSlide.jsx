@@ -77,7 +77,7 @@ export default function SpecFinderSlide({ windowS, onWindowChange }) {
             {/* Gridlines. Solid hairlines, one step off the surface, never dashed. */}
             {[20, 30, 40].map((v) => (
               <g key={v}>
-                <line x1={PAD.l} y1={sy(v)} x2={W - PAD.r} y2={sy(v)} stroke="currentColor" className="text-line" strokeWidth="1" />
+                <line x1={PAD.l} y1={sy(v)} x2={W - PAD.r} y2={sy(v)} stroke="currentColor" className="text-onyx/12" strokeWidth="1" />
                 <text x={PAD.l - 8} y={sy(v) + 3.5} textAnchor="end" className="tnum fill-ink-3 font-mono" style={{ fontSize: 10 }}>
                   {v}
                 </text>
@@ -107,15 +107,15 @@ export default function SpecFinderSlide({ windowS, onWindowChange }) {
             <path d={linePath(fusedPts)} fill="none" stroke={ACCENT} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
 
             {/* The window currently selected by the slider. */}
-            <line x1={sx(windowS)} y1={PAD.t} x2={sx(windowS)} y2={H - PAD.b} className="stroke-ink" strokeWidth="1" strokeOpacity="0.45" />
-            <text x={sx(windowS)} y={PAD.t - 3} textAnchor="middle" className="fill-ink font-mono" style={{ fontSize: 9.5 }}>
+            <line x1={sx(windowS)} y1={PAD.t} x2={sx(windowS)} y2={H - PAD.b} className="stroke-onyx" strokeWidth="1" strokeOpacity="0.45" />
+            <text x={sx(windowS)} y={PAD.t - 3} textAnchor="middle" className="fill-onyx font-mono" style={{ fontSize: 9.5 }}>
               {windowS.toFixed(1)}s
             </text>
 
             {/* End markers, with a 2px surface ring so they stay legible. */}
             <circle cx={sx(endM.t)} cy={sy(endM.v)} r="4" fill={NEUTRAL} stroke={SURFACE} strokeWidth="2" />
             <circle cx={sx(endF.t)} cy={sy(endF.v)} r="4" fill={ACCENT} stroke={SURFACE} strokeWidth="2" />
-            <text x={sx(endF.t) + 9} y={sy(endF.v) + 3.5} className="tnum fill-ink font-mono" style={{ fontSize: 10 }}>
+            <text x={sx(endF.t) + 9} y={sy(endF.v) + 3.5} className="tnum fill-onyx font-mono" style={{ fontSize: 10 }}>
               {endF.v.toFixed(1)}
             </text>
             <text x={sx(endM.t) + 9} y={sy(endM.v) + 3.5} className="tnum fill-ink-3 font-mono" style={{ fontSize: 10 }}>
@@ -129,8 +129,8 @@ export default function SpecFinderSlide({ windowS, onWindowChange }) {
                 <circle cx={sx(hoverF.t)} cy={sy(hoverF.v)} r="4" fill={ACCENT} stroke={SURFACE} strokeWidth="2" />
                 <circle cx={sx(hoverM.t)} cy={sy(hoverM.v)} r="4" fill={NEUTRAL} stroke={SURFACE} strokeWidth="2" />
                 <g transform={`translate(${Math.min(sx(hoverF.t) + 10, W - PAD.r - 96)}, ${PAD.t + 6})`}>
-                  <rect width="104" height="46" className="fill-canvas stroke-line-strong" strokeWidth="1" />
-                  <text x="8" y="15" className="tnum fill-ink font-mono" style={{ fontSize: 10 }}>
+                  <rect width="104" height="46" className="fill-cloud stroke-onyx/25" strokeWidth="1" />
+                  <text x="8" y="15" className="tnum fill-onyx font-mono" style={{ fontSize: 10 }}>
                     {hoverF.t.toFixed(1)} s window
                   </text>
                   <text x="8" y="28" className="tnum fill-ink-2 font-mono" style={{ fontSize: 10 }}>
@@ -155,7 +155,7 @@ export default function SpecFinderSlide({ windowS, onWindowChange }) {
       <div className="xl:col-span-2">
         <Meta>Observation window</Meta>
         <div className="mt-3 flex items-baseline gap-3">
-          <span className="tnum font-mono text-[34px] leading-none text-ink">{windowS.toFixed(1)}</span>
+          <span className="tnum font-mono text-[34px] leading-none text-onyx">{windowS.toFixed(1)}</span>
           <span className="font-mono text-[12px] text-ink-3">seconds of track</span>
         </div>
         <input
@@ -182,9 +182,9 @@ export default function SpecFinderSlide({ windowS, onWindowChange }) {
             ['Climb rate max', `${env.climbMax.toFixed(1)} m/s`],
             ['Fused confidence', env.confidence.toFixed(2)],
           ].map(([k, v], i) => (
-            <div key={k} className={`flex items-baseline justify-between gap-4 py-2.5 ${i === 0 ? '' : 'border-t border-line'}`}>
+            <div key={k} className={`flex items-baseline justify-between gap-4 py-2.5 ${i === 0 ? '' : 'border-t border-onyx/15'}`}>
               <dt className="font-mono text-[11.5px] text-ink-2">{k}</dt>
-              <dd className="tnum font-mono text-[13px] text-ink">{v}</dd>
+              <dd className="tnum font-mono text-[13px] text-onyx">{v}</dd>
             </div>
           ))}
         </dl>

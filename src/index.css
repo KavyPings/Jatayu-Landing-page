@@ -1,85 +1,89 @@
 @import 'tailwindcss';
 
-/* Self-hosted. No <link> to Google Fonts: the demo laptop must work offline. */
-@import '@fontsource-variable/geist/index.css';
+/* Self-hosted. The venue Wi-Fi will be broken; nothing may reach for a CDN. */
+@import '@fontsource-variable/inter/index.css';
 @import '@fontsource-variable/geist-mono/index.css';
-@import '@fontsource-variable/cormorant-garamond/index.css';
-@import '@fontsource-variable/cormorant-garamond/wght-italic.css';
 
 @theme {
-  /* ---- Surfaces ------------------------------------------------------- */
-  /* Off-black, not #000. Reads as the DESIGN.md carbon canvas without the
-     dead flatness of pure black on an OLED projector. */
-  --color-canvas: #08090a;
-  --color-shale: #101113;
-  --color-shale-2: #17191c;
+  /* ---- Palette, from DESIGN.md ----------------------------------------
+     Four colours and nothing else. Repetition is the point. */
+  --color-cloud: #ffffff;
+  --color-onyx: #000000;
+  --color-stratosphere: #716e85;
+  --color-jetstream: #001489;
 
-  /* ---- Ink ------------------------------------------------------------ */
-  --color-ink: #f4f5f6;
-  --color-ink-2: #a9aeb4;
-  --color-ink-3: #6e767e;
+  /* Working steps derived from the four. Not new colours: tints of the
+     canvas and the atmospheric surface, so the system stays closed. */
+  --color-cloud-2: #f4f4f6;
+  --color-strato-deep: #4c4a5c;
+  --color-strato-pale: #9d9bab;
+  --color-ink-2: #45444d;
+  --color-ink-3: #76757f;
 
-  /* ---- Hairlines ------------------------------------------------------ */
-  --color-line: rgb(255 255 255 / 0.12);
-  --color-line-strong: rgb(255 255 255 / 0.24);
-
-  /* ---- The one accent -------------------------------------------------
-     Signal Red, from DESIGN.md. Punctuation, never paint. One element per
-     viewport: the active index, the threatened asset, the committed tier. */
-  --color-signal: #ff2936;
-  --color-signal-dim: #7d1a20;
-
-  /* ---- Chart ramps (validated, see notes in src/lib/charts.js) -------- */
-  --color-ramp-1: #f2f3f4;
-  --color-ramp-2: #c6cbd0;
-  --color-ramp-3: #9aa1a8;
-  --color-ramp-4: #6e767e;
-
-  /* ---- Type ----------------------------------------------------------- */
-  --font-display: 'Cormorant Garamond Variable', 'Cormorant Garamond', Georgia, serif;
-  --font-sans: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, sans-serif;
+  /* ---- Type -----------------------------------------------------------
+     DESIGN.md names Inter Display as the substitute for Neue Haas Grotesk
+     Display, so Inter is the brand's own call rather than a default. The
+     variable cut carries the optical-size axis, which is what makes the
+     156px display setting hold together. */
+  --font-display: 'Inter Variable', 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-sans: 'Inter Variable', 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
 
   /* ---- Motion ---------------------------------------------------------
-     One curve for the whole page. Heavy out, no bounce. */
-  --ease-page: cubic-bezier(0.32, 0.72, 0, 1);
+     One curve for the whole deck. Heavy out, no bounce. */
+  --ease-deck: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Height of the reel. Slides reserve exactly this much at the bottom so no
+     content ever runs underneath it. */
+  --reel-h: 72px;
 }
 
-/* Zero radius everywhere. DESIGN.md: all surfaces are 0px, hierarchy comes
-   from scale and hairlines, not from softness. The only exception is the 4px
-   rounded data-end on chart bars, which is a dataviz mark spec. */
 @layer base {
   * {
-    border-color: var(--color-line);
+    border-color: color-mix(in srgb, var(--color-onyx) 16%, transparent);
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
   }
 
   html {
-    background-color: var(--color-canvas);
-    scroll-behavior: smooth;
+    background-color: var(--color-stratosphere);
     -webkit-text-size-adjust: 100%;
   }
 
   body {
-    background-color: var(--color-canvas);
-    color: var(--color-ink);
+    margin: 0;
+    background-color: var(--color-stratosphere);
+    color: var(--color-onyx);
     font-family: var(--font-sans);
     font-synthesis-weight: none;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    overflow-x: hidden;
+    /* A deck, not a document. Nothing scrolls at the page level. */
+    overflow: hidden;
+    overscroll-behavior: none;
   }
 
   ::selection {
-    background-color: var(--color-signal);
-    color: #fff;
+    background-color: var(--color-jetstream);
+    color: var(--color-cloud);
   }
 
   :focus-visible {
-    outline: 1px solid var(--color-signal);
+    outline: 1.5px solid var(--color-jetstream);
     outline-offset: 3px;
   }
 
-  /* Native controls inherit the system. */
+  /* Every corner is sharp. The system has no rounded surfaces anywhere. */
+  button,
+  input,
+  a {
+    border-radius: 0;
+  }
+
   input[type='range'] {
     -webkit-appearance: none;
     appearance: none;
@@ -88,55 +92,78 @@
   }
   input[type='range']::-webkit-slider-runnable-track {
     height: 1px;
-    background: var(--color-line-strong);
+    background: color-mix(in srgb, currentColor 35%, transparent);
   }
   input[type='range']::-moz-range-track {
     height: 1px;
-    background: var(--color-line-strong);
+    background: color-mix(in srgb, currentColor 35%, transparent);
   }
   input[type='range']::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
     width: 3px;
-    height: 15px;
-    margin-top: -7px;
-    background: var(--color-signal);
+    height: 16px;
+    margin-top: -8px;
+    background: var(--color-jetstream);
     border: 0;
   }
   input[type='range']::-moz-range-thumb {
     width: 3px;
-    height: 15px;
+    height: 16px;
     border-radius: 0;
-    background: var(--color-signal);
+    background: var(--color-jetstream);
     border: 0;
   }
 }
 
 @layer utilities {
-  /* Tracked-out small caps used for the few structural labels on the page. */
+  /* Monumental display setting. The brand's signature voice. */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-feature-settings: 'ss03';
+  }
+
+  /* Small tracked label. Structural, never decorative. */
   .label {
     font-family: var(--font-mono);
     font-size: 10.5px;
     line-height: 1;
     text-transform: uppercase;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.22em;
   }
 
   .tnum {
     font-variant-numeric: tabular-nums;
   }
 
-  /* Scroll reveal. Elements start displaced and settle once, on entry. */
-  .reveal {
-    opacity: 0;
-    transform: translateY(18px);
+  /* The outlined action. Never a filled button. */
+  .ghost {
+    border: 1.5px solid var(--color-jetstream);
+    color: var(--color-jetstream);
+    background: transparent;
     transition:
-      opacity 700ms var(--ease-page),
-      transform 700ms var(--ease-page);
+      color 500ms var(--ease-deck),
+      border-color 500ms var(--ease-deck),
+      background-color 500ms var(--ease-deck);
   }
-  .reveal[data-shown='true'] {
-    opacity: 1;
-    transform: none;
+  .ghost:hover {
+    background: var(--color-jetstream);
+    color: var(--color-cloud);
+  }
+  .ghost-cloud {
+    border: 1.5px solid var(--color-cloud);
+    color: var(--color-cloud);
+    background: transparent;
+    transition:
+      color 500ms var(--ease-deck),
+      background-color 500ms var(--ease-deck);
+  }
+  .ghost-cloud:hover {
+    background: var(--color-cloud);
+    color: var(--color-onyx);
   }
 
   .no-scrollbar::-webkit-scrollbar {
@@ -145,13 +172,32 @@
   .no-scrollbar {
     scrollbar-width: none;
   }
+
+  /* Slide entry. Content settles once when its slide becomes current. */
+  .rise {
+    opacity: 0;
+    transform: translateY(26px);
+    transition:
+      opacity 900ms var(--ease-deck),
+      transform 900ms var(--ease-deck);
+  }
+  [data-current='true'] .rise {
+    opacity: 1;
+    transform: none;
+  }
+  [data-current='true'] .rise:nth-child(2) {
+    transition-delay: 70ms;
+  }
+  [data-current='true'] .rise:nth-child(3) {
+    transition-delay: 140ms;
+  }
+  [data-current='true'] .rise:nth-child(4) {
+    transition-delay: 210ms;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  .reveal {
+  .rise {
     opacity: 1;
     transform: none;
     transition: none;

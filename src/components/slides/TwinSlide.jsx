@@ -55,11 +55,11 @@ export default function TwinSlide() {
 
         <svg
           viewBox={`0 0 ${VIEW.w} ${VIEW.h}`}
-          className="mt-3 w-full border border-line bg-shale/40"
+          className="mt-3 w-full border border-onyx/15 bg-cloud-2"
           role="img"
           aria-label="Plan of the notional station showing six named assets shaded by criticality weight, the perimeter, and the sensor ring of three radars, six electro-optical turrets and four RF nodes."
         >
-          <path d={toPath(PERIMETER, project)} fill="none" className="stroke-line-strong" strokeWidth="0.9" />
+          <path d={toPath(PERIMETER, project)} fill="none" className="stroke-onyx/25" strokeWidth="0.9" />
 
           {BASE_ASSETS.map((a) => {
             const band = bandFor(a.criticality);
@@ -93,7 +93,7 @@ export default function TwinSlide() {
           {SENSOR_SITES.map((s) => {
             const [sx2, sy2] = project(s.at);
             if (s.kind === 'radar') {
-              return <path key={s.id} d={`M${sx2} ${sy2 - 3}L${sx2 + 3} ${sy2}L${sx2} ${sy2 + 3}L${sx2 - 3} ${sy2}Z`} className="fill-ink" />;
+              return <path key={s.id} d={`M${sx2} ${sy2 - 3}L${sx2 + 3} ${sy2}L${sx2} ${sy2 + 3}L${sx2 - 3} ${sy2}Z`} className="fill-onyx" />;
             }
             if (s.kind === 'eo') return <circle key={s.id} cx={sx2} cy={sy2} r="1.9" className="fill-ink-2" />;
             return <rect key={s.id} x={sx2 - 1.6} y={sy2 - 1.6} width="3.2" height="3.2" className="fill-ink-3" />;
@@ -125,7 +125,7 @@ export default function TwinSlide() {
             <span key={g.kind} className="inline-flex items-center gap-2">
               <svg width="10" height="10" aria-hidden="true">
                 {g.kind === 'radar' ? (
-                  <path d="M5 1L9 5L5 9L1 5Z" className="fill-ink" />
+                  <path d="M5 1L9 5L5 9L1 5Z" className="fill-onyx" />
                 ) : g.kind === 'eo' ? (
                   <circle cx="5" cy="5" r="2.6" className="fill-ink-2" />
                 ) : (
@@ -143,7 +143,7 @@ export default function TwinSlide() {
       <div className="lg:col-span-5">
         <div>
           <Meta>The registry is a config file, not code</Meta>
-          <pre className="mt-3 overflow-x-auto border border-line bg-shale p-4 font-mono text-[11px] leading-[1.7] text-ink-2">
+          <pre className="mt-3 overflow-x-auto border border-onyx/15 bg-cloud-2 p-4 font-mono text-[11px] leading-[1.7] text-ink-2">
             <code>{YAML}</code>
           </pre>
           <p className="mt-3 max-w-[46ch] text-[12.5px] leading-relaxed text-ink-3">

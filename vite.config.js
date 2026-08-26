@@ -46,6 +46,9 @@ export default defineConfig({
     // Fonts stay as separate files: CSS url() references resolve fine over
     // file://, and inlining them as data URIs would bloat the HTML.
     assetsInlineLimit: 0,
+    // One classic script is the whole point here, so the split-chunk advice
+    // does not apply. Raised rather than left as a standing false alarm.
+    chunkSizeWarningLimit: 1200,
     rollupOptions: {
       output: {
         format: 'iife',
