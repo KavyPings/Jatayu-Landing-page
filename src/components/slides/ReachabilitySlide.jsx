@@ -222,9 +222,8 @@ export default function ReachabilitySlide({ vMax, rMin, horizon, onVMax, onRMin,
           </div>
         </div>
 
-        <p className="mt-6 text-[12.5px] leading-relaxed text-ink-3">
-          A tighter turn radius fattens the crescent sideways. A higher top speed pushes it further out. The shape is decided by the
-          physics, not by anyone drawing a circle.
+        <p className="mt-5 font-mono text-[11.5px] text-ink-3">
+          Dynamic Dubins envelope: Top speed expands range; turn radius governs crescent width.
         </p>
 
         <div className="mt-7">

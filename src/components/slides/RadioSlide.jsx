@@ -129,17 +129,16 @@ export default function RadioSlide({ link, onLink, stage }) {
       </div>
 
       <div className="lg:col-span-5">
-        <div className="border-l border-onyx/25 pl-4 sm:pl-5">
-          <p className="label mb-2 text-ink-2">Corrected design</p>
-          <p className="max-w-[60ch] text-[13.5px] leading-relaxed text-ink-2">
-            RF runs in parallel, not as a gate. It contributes an early bearing cue and a link-type attribute on an already confirmed
-            track. And RF silent stops being a null result: it means autonomous, which means jamming is useless, which means escalate.
+        <div className="border-l-2 border-onyx/25 pl-4 sm:pl-5">
+          <p className="label mb-1.5 text-onyx">Architectural Role</p>
+          <p className="max-w-[60ch] text-[13px] leading-relaxed text-ink-2">
+            RF runs in parallel as a track attribute. RF Silent = autonomous flight (jamming useless → escalate to physical soft/hard-kill).
           </p>
         </div>
 
-        <div className="mt-6 border-l border-onyx/25 pl-4 sm:pl-5">
-          <p className="label mb-2 text-ink-2">Legal position</p>
-          <p className="max-w-[60ch] text-[13.5px] leading-relaxed text-ink-2">{stage.legal}</p>
+        <div className="mt-5 border-l-2 border-onyx/25 pl-4 sm:pl-5">
+          <p className="label mb-1.5 text-onyx">Regulatory Framework</p>
+          <p className="max-w-[60ch] font-mono text-[11.5px] leading-relaxed text-ink-3">{stage.legal}</p>
         </div>
       </div>
     </div>

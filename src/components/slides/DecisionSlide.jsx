@@ -179,18 +179,16 @@ export default function DecisionSlide({ result, link, atRisk, windowS }) {
         </div>
 
         {result.gated ? (
-          <div className="mt-5 border-l border-jetstream pl-4 sm:pl-5">
-            <p className="label mb-2 text-jetstream">Why this matters</p>
-            <p className="max-w-[52ch] text-[13.5px] leading-relaxed text-ink-2">
-              When the system does not know enough, it says so instead of guessing. Almost no student project demonstrates its own
-              system declining to act. Lengthen the Spec Finder window on the second slide and the recommendation comes back.
+          <div className="mt-5 border-l-2 border-jetstream pl-4 sm:pl-5">
+            <p className="label mb-1.5 text-jetstream">Safety Safeguard</p>
+            <p className="max-w-[52ch] text-[13px] leading-relaxed text-ink-2">
+              Low confidence triggers automatic HOLD & GATHER instead of risky guessing.
             </p>
           </div>
         ) : null}
 
-        <p className="mt-5 max-w-[52ch] text-[12.5px] leading-relaxed text-ink-3">
-          Every recommendation requires human confirmation. Jatayu proposes, an operator disposes, and the override is logged and used as
-          training signal for later tuning.
+        <p className="mt-4 max-w-[52ch] font-mono text-[11.5px] text-ink-3">
+          Human-in-the-loop: System proposes, operator approves. Overrides logged for model tuning.
         </p>
       </div>
     </div>

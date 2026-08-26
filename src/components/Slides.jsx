@@ -58,20 +58,20 @@ export function TitleSlide({ onAdvance }) {
   return (
     <FieldSlide>
       <Inset>
-        <p className="rise label mb-8 text-cloud/70">Simulation phase</p>
+        <p className="rise label mb-8 text-cloud/90 font-semibold tracking-widest drop-shadow-sm">Simulation phase</p>
 
-        <h1 className="rise display text-cloud" style={{ fontSize: DISPLAY, letterSpacing: '-0.03em' }}>
+        <h1 className="rise display text-cloud drop-shadow-md" style={{ fontSize: DISPLAY, letterSpacing: '-0.03em' }}>
           {HERO.wordmark}
         </h1>
 
         <div className="mt-9 grid gap-8 lg:grid-cols-12">
-          <p className="rise max-w-[40ch] text-[19px] leading-[1.3] tracking-[-0.01em] text-cloud lg:col-span-5">
+          <p className="rise max-w-[40ch] text-[19px] font-semibold leading-[1.3] tracking-[-0.01em] text-cloud drop-shadow-sm lg:col-span-5">
             {HERO.headlineTop} {HERO.headlineBottom}
           </p>
           <div className="rise lg:col-span-5 lg:col-start-7">
-            <p className="max-w-[46ch] text-[16px] leading-[1.4] text-cloud/75">{HERO.sub}</p>
-            <button type="button" onClick={onAdvance} className="ghost-cloud group mt-7 inline-flex items-center gap-4 px-5 py-3.5">
-              <span className="text-[14px] tracking-[-0.01em]">Walk the pipeline</span>
+            <p className="max-w-[46ch] text-[16px] leading-[1.4] text-cloud/95 drop-shadow-sm">{HERO.sub}</p>
+            <button type="button" onClick={onAdvance} className="ghost-cloud group mt-7 inline-flex items-center gap-4 px-5 py-3.5 backdrop-blur-xs">
+              <span className="text-[14px] font-medium tracking-[-0.01em]">Walk the pipeline</span>
               <ArrowRight size={15} weight="light" aria-hidden="true" className="transition-transform duration-500 ease-deck group-hover:translate-x-1" />
             </button>
           </div>
@@ -87,17 +87,17 @@ export function GapSlide() {
   return (
     <FieldSlide>
       <Inset>
-        <h2 className="rise display max-w-[13ch] text-cloud" style={{ fontSize: DISPLAY_SM }}>
+        <h2 className="rise display max-w-[13ch] text-cloud drop-shadow-md" style={{ fontSize: DISPLAY_SM }}>
           Not one was a detection failure.
         </h2>
 
         <ol className="rise mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-2 xl:grid-cols-4">
           {INCIDENTS.map((inc) => (
-            <li key={inc.place}>
+            <li key={inc.place} className="rounded-none backdrop-blur-xs bg-onyx/30 p-4 border border-cloud/15">
               <Rule tone="cloud" />
-              <p className="tnum mt-4 font-mono text-[12px] tracking-[0.08em] text-cloud/65">{inc.year}</p>
-              <h3 className="mt-1.5 text-[20px] leading-tight tracking-[-0.01em] text-cloud">{inc.place}</h3>
-              <p className="mt-3 max-w-[34ch] text-[13.5px] leading-relaxed text-cloud/75">{inc.failure}</p>
+              <p className="tnum mt-4 font-mono text-[12px] tracking-[0.08em] text-peach font-medium">{inc.year}</p>
+              <h3 className="mt-1.5 text-[20px] font-semibold leading-tight tracking-[-0.01em] text-cloud">{inc.place}</h3>
+              <p className="mt-3 max-w-[34ch] text-[13.5px] leading-relaxed text-cloud/90">{inc.failure}</p>
             </li>
           ))}
         </ol>
@@ -117,16 +117,16 @@ export function EconomicsSlide() {
 
   return (
     <SplitSlide
-      kicker="Five thousand rupees. Or thirty five crore."
+      kicker="₹5,000 Soft-Kill vs ₹35 Cr Missile"
       footer={
-        <p className="max-w-[34ch] text-[13.5px] leading-relaxed text-cloud/75">
-          You are not paying for detection. You are paying to not waste the effectors you already bought.
+        <p className="max-w-[34ch] text-[13.5px] font-medium leading-relaxed text-cloud">
+          Don't waste crore-class interceptors on sub-lakh commercial threats.
         </p>
       }
     >
       <Figure
-        title="What each option costs, on a log scale"
-        caption="Two of these are the threat, not the answer to it. A single crore-class interceptor fired at a 1.7 lakh quadcopter that a 5,000 rupee jam would have stopped pays for the decision layer several times over."
+        title="Engagement Cost Spectrum (INR Log Scale)"
+        caption="A single misallocated missile pays for the complete Jatayu decision engine multiple times over."
         table={
           <DataTable
             columns={['Option', 'Cost, INR', 'Side']}
@@ -239,17 +239,17 @@ export function StatusSlide() {
           <div className="lg:col-span-7">
             <Rule tone="cloud" />
             <div className="mt-4 flex items-baseline justify-between gap-6">
-              <h3 className="text-[19px] tracking-[-0.01em] text-cloud">Built and demonstrated</h3>
-              <span className="tnum font-mono text-[12px] text-cloud/60">4 of 7</span>
+              <h3 className="text-[19px] font-semibold tracking-[-0.01em] text-cloud">Built and demonstrated</h3>
+              <span className="tnum font-mono text-[12px] text-peach font-medium">4 of 7</span>
             </div>
             <ul className="mt-6 grid gap-x-10 gap-y-6 sm:grid-cols-2">
               {PROOF.built.map((it) => (
                 <li key={it.stage}>
                   <div className="flex items-baseline gap-3">
-                    <span className="label text-cloud/60">Stage {it.stage}</span>
-                    <span className="text-[15px] leading-tight text-cloud">{it.name}</span>
+                    <span className="label text-peach">Stage {it.stage}</span>
+                    <span className="text-[15px] font-medium leading-tight text-cloud">{it.name}</span>
                   </div>
-                  <p className="mt-1.5 max-w-[38ch] text-[12.5px] leading-relaxed text-cloud/70">{it.backing}</p>
+                  <p className="mt-1.5 max-w-[38ch] text-[12.5px] leading-relaxed text-cloud/90">{it.backing}</p>
                 </li>
               ))}
             </ul>
@@ -258,27 +258,25 @@ export function StatusSlide() {
           <div className="lg:col-span-5">
             <Rule tone="cloud" />
             <div className="mt-4 flex items-baseline justify-between gap-6">
-              <h3 className="text-[19px] tracking-[-0.01em] text-cloud/80">Mocked or assumed</h3>
-              <span className="tnum font-mono text-[12px] text-cloud/60">3 of 7</span>
+              <h3 className="text-[19px] font-semibold tracking-[-0.01em] text-cloud/90">Mocked or assumed</h3>
+              <span className="tnum font-mono text-[12px] text-peach font-medium">3 of 7</span>
             </div>
             <ul className="mt-6 space-y-6">
               {PROOF.asserted.map((it) => (
                 <li key={it.stage}>
                   <div className="flex items-baseline gap-3">
-                    <span className="label text-cloud/50">Stage {it.stage}</span>
-                    <span className="text-[15px] leading-tight text-cloud/90">{it.name}</span>
+                    <span className="label text-cloud/70">Stage {it.stage}</span>
+                    <span className="text-[15px] font-medium leading-tight text-cloud/95">{it.name}</span>
                   </div>
-                  <p className="mt-1.5 max-w-[44ch] text-[12.5px] leading-relaxed text-cloud/65">{it.backing}</p>
+                  <p className="mt-1.5 max-w-[44ch] text-[12.5px] leading-relaxed text-cloud/85">{it.backing}</p>
                 </li>
               ))}
             </ul>
           </div>
         </div>
 
-        <p className="rise mt-10 max-w-[76ch] border-l border-cloud/50 pl-5 text-[13.5px] leading-relaxed text-cloud/80">
-          The one risk we declare up front is the scoring weights. Until the system has run against real sensor noise at a real station
-          they are set by engineering judgement, not tuned against data. Every call carries a human override, logged, and used as
-          training signal for later tuning.
+        <p className="rise mt-8 max-w-[76ch] border-l-2 border-cloud/60 pl-4 text-[13.5px] leading-relaxed text-cloud/85 font-mono">
+          Scoring weights are calibrated via engineering judgment. Every system recommendation includes human-in-the-loop override logging for continuous model refinement.
         </p>
       </Inset>
     </FieldSlide>
@@ -292,30 +290,29 @@ export function CloseSlide() {
   return (
     <FieldSlide>
       <Inset>
-        <p className="rise max-w-[62ch] text-[17px] leading-[1.35] text-cloud/85">{FRAMING}</p>
+        <p className="rise max-w-[62ch] text-[18px] leading-[1.35] text-cloud font-medium">{FRAMING}</p>
 
-        <h2 className="rise display mt-12 text-cloud" style={{ fontSize: DISPLAY, letterSpacing: '-0.03em' }}>
+        <h2 className="rise display mt-8 text-cloud" style={{ fontSize: DISPLAY, letterSpacing: '-0.03em' }}>
           {HERO.wordmark}
         </h2>
 
-        <div className="rise mt-10 grid gap-x-12 gap-y-8 border-t border-cloud/25 pt-8 lg:grid-cols-12">
-          <p className="max-w-[42ch] text-[13.5px] leading-relaxed text-cloud/75 lg:col-span-5">
-            Named for the sentinel eagle of the Ramayana, whose decisive contribution was not the fight he lost but the intelligence he
-            delivered to the person who had to act.
+        <div className="rise mt-8 grid gap-x-12 gap-y-8 border-t border-cloud/25 pt-6 lg:grid-cols-12">
+          <p className="max-w-[42ch] text-[13.5px] leading-relaxed text-cloud/80 lg:col-span-5">
+            Named for the sentinel eagle of the Ramayana — whose decisive contribution was intelligence delivered to the operator empowered to act.
           </p>
           <div className="lg:col-span-3 lg:col-start-7">
             <p className="label text-cloud/55">Submission</p>
-            <ul className="mt-3 space-y-2 text-[13px] text-cloud/85">
+            <ul className="mt-3 space-y-1.5 text-[13px] text-cloud/90">
               <li>{round}</li>
-              <li className="font-mono text-cloud/60">{institution}</li>
-              <li className="font-mono text-cloud/60">{problemId}</li>
+              <li className="font-mono text-cloud/70">{institution}</li>
+              <li className="font-mono text-cloud/70">{problemId}</li>
             </ul>
           </div>
           <div className="lg:col-span-3 lg:col-start-10">
-            <p className="label text-cloud/55">Standing constraints</p>
-            <ul className="mt-3 space-y-2 text-[13px] leading-relaxed text-cloud/85">
-              <li>Jatayu recommends. Every engagement passes through a human.</li>
-              <li>Every station shown is notional. Real layouts are classified.</li>
+            <p className="label text-cloud/55">Operational Principles</p>
+            <ul className="mt-3 space-y-1.5 text-[13px] leading-relaxed text-cloud/90">
+              <li>• Human-in-the-loop decision mandate.</li>
+              <li>• Air-gapped secure station deployment.</li>
             </ul>
           </div>
         </div>

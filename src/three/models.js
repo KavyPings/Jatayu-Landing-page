@@ -16,22 +16,23 @@ import { BASE_ASSETS, PERIMETER } from '../lib/basemap.js';
 export const M = 1 / 100;
 
 export const PALETTE = {
-  cloud: 0xffffff,
-  onyx: 0x000000,
-  stratosphere: 0x716e85,
-  stratoDeep: 0x4c4a5c,
-  stratoPale: 0x9d9bab,
-  jetstream: 0x001489,
+  cloud: 0xd1e8e2,
+  onyx: 0x2c3531,
+  stratosphere: 0x2c3531,
+  stratoDeep: 0x1c2320,
+  stratoPale: 0xd9b08c,
+  jetstream: 0x116466,
+  peach: 0xffcb9a,
 };
 
-const cloudMat = () => new THREE.MeshStandardMaterial({ color: PALETTE.cloud, roughness: 0.62, metalness: 0.02 });
-const darkMat = () => new THREE.MeshStandardMaterial({ color: PALETTE.stratoDeep, roughness: 0.75, metalness: 0.02 });
+const cloudMat = () => new THREE.MeshStandardMaterial({ color: PALETTE.cloud, roughness: 0.62, metalness: 0.02, transparent: true, opacity: 0.88 });
+const darkMat = () => new THREE.MeshStandardMaterial({ color: PALETTE.stratoDeep, roughness: 0.75, metalness: 0.02, transparent: true, opacity: 0.85 });
 
-const edgeMat = (color = PALETTE.onyx, opacity = 0.45) =>
+const edgeMat = (color = PALETTE.onyx, opacity = 0.22) =>
   new THREE.LineBasicMaterial({ color, transparent: true, opacity });
 
 /** A solid plus its outline. The outline is what makes a white form read. */
-function outlined(geometry, material, edgeColor = PALETTE.onyx, edgeOpacity = 0.45, threshold = 24) {
+function outlined(geometry, material, edgeColor = PALETTE.onyx, edgeOpacity = 0.22, threshold = 24) {
   const g = new THREE.Group();
   g.add(new THREE.Mesh(geometry, material));
   g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry, threshold), edgeMat(edgeColor, edgeOpacity)));
@@ -263,7 +264,7 @@ export function makeReachVolume(polygon, { floor = 0.4, ceiling = 2.4 } = {}) {
       new THREE.MeshBasicMaterial({
         color: PALETTE.jetstream,
         transparent: true,
-        opacity: 0.14,
+        opacity: 0.08,
         side: THREE.DoubleSide,
         depthWrite: false,
       }),
@@ -275,7 +276,7 @@ export function makeReachVolume(polygon, { floor = 0.4, ceiling = 2.4 } = {}) {
     group.add(
       new THREE.LineLoop(
         new THREE.BufferGeometry().setFromPoints(polygon.map(([x, z]) => new THREE.Vector3(x * M, y, -z * M))),
-        new THREE.LineBasicMaterial({ color: PALETTE.jetstream, transparent: true, opacity: 0.85 }),
+        new THREE.LineBasicMaterial({ color: PALETTE.jetstream, transparent: true, opacity: 0.5 }),
       ),
     );
   }
@@ -289,7 +290,7 @@ export function makeReachVolume(polygon, { floor = 0.4, ceiling = 2.4 } = {}) {
   group.add(
     new THREE.LineSegments(
       new THREE.BufferGeometry().setFromPoints(stitch),
-      new THREE.LineBasicMaterial({ color: PALETTE.jetstream, transparent: true, opacity: 0.34 }),
+      new THREE.LineBasicMaterial({ color: PALETTE.jetstream, transparent: true, opacity: 0.2 }),
     ),
   );
 
@@ -299,22 +300,22 @@ export function makeReachVolume(polygon, { floor = 0.4, ceiling = 2.4 } = {}) {
 /** Radar head. The mast and dish that produce the range the camera cannot. */
 export function makeRadar() {
   const root = new THREE.Group();
-  const mast = outlined(new THREE.CylinderGeometry(0.05, 0.08, 1.5, 10), cloudMat(), PALETTE.onyx, 0.35, 40);
+  const mast = outlined(new THREE.CylinderGeometry(0.05, 0.08, 1.5, 10), cloudMat(), PALETTE.onyx, 0.2, 40);
   mast.position.y = 0.75;
   root.add(mast);
 
   const head = new THREE.Group();
   // An open shallow cone reads as a parabolic dish from every angle; a capped
   // sphere reads as a ball on a stick.
-  const dishMat = new THREE.MeshStandardMaterial({ color: PALETTE.cloud, roughness: 0.6, side: THREE.DoubleSide });
+  const dishMat = new THREE.MeshStandardMaterial({ color: PALETTE.cloud, roughness: 0.6, side: THREE.DoubleSide, transparent: true, opacity: 0.85 });
   const dishGeo = new THREE.ConeGeometry(0.5, 0.34, 26, 1, true);
   const dish = new THREE.Group();
   dish.add(new THREE.Mesh(dishGeo, dishMat));
-  dish.add(new THREE.LineSegments(new THREE.EdgesGeometry(dishGeo, 30), edgeMat(PALETTE.onyx, 0.4)));
+  dish.add(new THREE.LineSegments(new THREE.EdgesGeometry(dishGeo, 30), edgeMat(PALETTE.onyx, 0.2)));
   dish.rotation.set(Math.PI / 2.4, 0, 0);
   head.add(dish);
 
-  const feed = outlined(new THREE.CylinderGeometry(0.02, 0.02, 0.4, 8), cloudMat(), PALETTE.onyx, 0.3, 40);
+  const feed = outlined(new THREE.CylinderGeometry(0.02, 0.02, 0.4, 8), cloudMat(), PALETTE.onyx, 0.2, 40);
   feed.rotation.x = Math.PI / 2.4;
   feed.position.set(0, 0.13, 0.16);
   head.add(feed);
@@ -340,7 +341,7 @@ export function makeWavefronts(count = 4) {
     });
     const ring = new THREE.LineLoop(
       new THREE.BufferGeometry().setFromPoints(pts),
-      new THREE.LineBasicMaterial({ color: PALETTE.jetstream, transparent: true, opacity: 0.6 }),
+      new THREE.LineBasicMaterial({ color: PALETTE.jetstream, transparent: true, opacity: 0.35 }),
     );
     ring.userData.phase = i / count;
     group.add(ring);
@@ -357,9 +358,9 @@ export function makeWavefronts(count = 4) {
 export function makeAltitudeRings() {
   const group = new THREE.Group();
   for (const [r, y, o] of [
-    [16, 0.05, 0.3],
-    [26, 0.05, 0.2],
-    [38, 0.05, 0.12],
+    [16, 0.05, 0.18],
+    [26, 0.05, 0.12],
+    [38, 0.05, 0.08],
   ]) {
     const pts = Array.from({ length: 128 }, (_, k) => {
       const a = (k / 128) * Math.PI * 2;
@@ -376,7 +377,7 @@ export function makeAltitudeRings() {
 }
 
 /** A trajectory ribbon, used to show a track rather than a predicted path. */
-export function makeTrack(points, color = PALETTE.cloud, opacity = 0.8) {
+export function makeTrack(points, color = PALETTE.cloud, opacity = 0.4) {
   return new THREE.Line(
     new THREE.BufferGeometry().setFromPoints(points),
     new THREE.LineBasicMaterial({ color, transparent: true, opacity }),

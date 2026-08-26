@@ -5,20 +5,20 @@
 @import '@fontsource-variable/geist-mono/index.css';
 
 @theme {
-  /* ---- Palette, from DESIGN.md ----------------------------------------
-     Four colours and nothing else. Repetition is the point. */
-  --color-cloud: #ffffff;
-  --color-onyx: #000000;
-  --color-stratosphere: #716e85;
-  --color-jetstream: #001489;
+  /* ---- Palette --------------------------------------------------------
+     Requested custom palette: #2C3531, #116466, #D9B08C, #FFCB9A, #D1E8E2 */
+  --color-cloud: #d1e8e2;
+  --color-onyx: #2c3531;
+  --color-stratosphere: #2c3531;
+  --color-jetstream: #116466;
 
-  /* Working steps derived from the four. Not new colours: tints of the
-     canvas and the atmospheric surface, so the system stays closed. */
-  --color-cloud-2: #f4f4f6;
-  --color-strato-deep: #4c4a5c;
-  --color-strato-pale: #9d9bab;
-  --color-ink-2: #45444d;
-  --color-ink-3: #76757f;
+  /* Derived working steps */
+  --color-cloud-2: #c0dfd8;
+  --color-strato-deep: #1c2320;
+  --color-strato-pale: #d9b08c;
+  --color-ink-2: #4a382c;
+  --color-ink-3: #8c6f58;
+  --color-peach: #ffcb9a;
 
   /* ---- Type -----------------------------------------------------------
      DESIGN.md names Inter Display as the substitute for Neue Haas Grotesk

@@ -169,11 +169,10 @@ export default function SpecFinderSlide({ windowS, onWindowChange }) {
           className="mt-5 w-full"
         />
         <p className="mt-3 text-[12.5px] leading-relaxed text-ink-3">
-          This is the accuracy against latency tradeoff, and it is the dominant term in the whole latency budget. Drag it and every
-          downstream number on the next slides moves with it.
+          Latency vs accuracy trade-off. Dragging adjusts downstream reachability envelopes in real time.
         </p>
 
-        <dl className="mt-7">
+        <dl className="mt-6">
           {[
             ['v_max, upper 95 pct bound', `${env.vUpper.toFixed(2)} m/s`],
             ['v_max sigma', `${env.vSigma.toFixed(2)} m/s`],
@@ -184,14 +183,13 @@ export default function SpecFinderSlide({ windowS, onWindowChange }) {
           ].map(([k, v], i) => (
             <div key={k} className={`flex items-baseline justify-between gap-4 py-2.5 ${i === 0 ? '' : 'border-t border-onyx/15'}`}>
               <dt className="font-mono text-[11.5px] text-ink-2">{k}</dt>
-              <dd className="tnum font-mono text-[13px] text-onyx">{v}</dd>
+              <dd className="tnum font-mono text-[13px] font-semibold text-onyx">{v}</dd>
             </div>
           ))}
         </dl>
 
-        <p className="mt-4 max-w-[46ch] text-[12.5px] leading-relaxed text-ink-3">
-          Sensor rates are the ones the method needs: radar at {SENSORS.radar.rateHz} Hz for range, camera at {SENSORS.camera.rateHz} Hz
-          for bearing, both on hardware timestamps. Radar alone cannot see the angles. The camera alone cannot see the scale.
+        <p className="mt-4 max-w-[46ch] font-mono text-[11.5px] text-ink-3">
+          Sensor Fusion: Radar ({SENSORS.radar.rateHz}Hz Range) + Camera ({SENSORS.camera.rateHz}Hz Bearing) ENU UKF/IMM.
         </p>
       </div>
     </div>

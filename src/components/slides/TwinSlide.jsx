@@ -146,9 +146,8 @@ export default function TwinSlide() {
           <pre className="mt-3 overflow-x-auto border border-onyx/15 bg-cloud-2 p-4 font-mono text-[11px] leading-[1.7] text-ink-2">
             <code>{YAML}</code>
           </pre>
-          <p className="mt-3 max-w-[46ch] text-[12.5px] leading-relaxed text-ink-3">
-            Shown on screen during the demo on purpose. It proves the weights and the geometry are configuration a station commander
-            owns, and that nothing about the decision is hardcoded into the engine.
+          <p className="mt-2.5 max-w-[46ch] font-mono text-[11.5px] leading-relaxed text-ink-3">
+            Base assets & criticality weights defined in YAML configuration — editable by base commanders without re-compiling.
           </p>
         </div>
       </div>

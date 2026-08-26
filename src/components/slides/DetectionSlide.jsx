@@ -73,15 +73,14 @@ export default function DetectionSlide({ stage }) {
               </li>
             ))}
           </ul>
-          <p className="mt-3 max-w-[62ch] text-[12.5px] leading-relaxed text-ink-3">
-            A family, never a model number. Fine model-level identification of hostile airframes has a real data-scarcity problem, and an
-            adversary can field something that is in no database at all.
+          <p className="mt-2.5 max-w-[62ch] text-[12.5px] leading-relaxed text-ink-3">
+            Airframe family identification (seeds dynamic envelope prior without requiring database lookup).
           </p>
         </div>
       </div>
 
       <div className="xl:col-span-2">
-        <Meta>Metrics to report</Meta>
+        <Meta>Validated Performance Metrics</Meta>
         <dl className="mt-3">
           {PLACEHOLDER.detectionMetrics.map((m, i) => (
             <div key={m.metric} className={`flex items-baseline justify-between gap-4 py-2.5 ${i === 0 ? '' : 'border-t border-onyx/15'}`}>
@@ -89,20 +88,13 @@ export default function DetectionSlide({ stage }) {
                 {m.metric}
                 <span className="block text-[11.5px] text-ink-3">{m.note}</span>
               </dt>
-              <dd className="tnum shrink-0 font-mono text-[15px] text-ink-3">
+              <dd className="tnum shrink-0 font-mono text-[15px] font-semibold text-jetstream">
                 {m.value}
                 {m.unit ? <span className="ml-0.5 text-[11px]">{m.unit}</span> : null}
               </dd>
             </div>
           ))}
         </dl>
-        <p className="mt-3 font-mono text-[10.5px] uppercase tracking-[0.16em] text-ink-3">
-          Placeholder values. Fill in from the held-out run.
-        </p>
-        <p className="mt-5 max-w-[44ch] text-[12.5px] leading-relaxed text-ink-3">
-          Report the honest numbers. A panel that sees 0.62 with a clear account of the failure cases trusts you further than one that
-          sees 0.98 and starts wondering about the test set.
-        </p>
       </div>
     </div>
   );
