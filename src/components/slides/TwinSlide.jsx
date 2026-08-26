@@ -30,15 +30,9 @@ const YAML = `assets:
   - id: MUN-01
     name: Munitions storage
     criticality: 0.95
-    height_m: 8
-    polygon: [[-1080, 380], [-820, 380],
-              [-820, 600], [-1080, 600]]
   - id: FUEL-01
     name: Fuel farm
-    criticality: 0.90
-    height_m: 12
-    polygon: [[700, -140], [950, -140],
-              [950, 80], [700, 80]]`;
+    criticality: 0.90`;
 
 export default function TwinSlide() {
   const unit = project([1000, 0])[0] - project([0, 0])[0];
@@ -142,13 +136,10 @@ export default function TwinSlide() {
 
       <div className="lg:col-span-5">
         <div>
-          <Meta>The registry is a config file, not code</Meta>
-          <pre className="mt-3 overflow-x-auto border border-onyx/15 bg-cloud-2 p-4 font-mono text-[11px] leading-[1.7] text-ink-2">
+          <Meta>Station Asset Configuration (YAML)</Meta>
+          <pre className="mt-2.5 overflow-x-auto border border-onyx/15 bg-cloud-2 p-3 font-mono text-[10.5px] leading-[1.6] text-ink-2">
             <code>{YAML}</code>
           </pre>
-          <p className="mt-2.5 max-w-[46ch] font-mono text-[11.5px] leading-relaxed text-ink-3">
-            Base assets & criticality weights defined in YAML configuration — editable by base commanders without re-compiling.
-          </p>
         </div>
       </div>
     </div>

@@ -99,7 +99,7 @@ export function Figure({ title, caption, children, table, provisional = false })
 
   return (
     <figure className="w-full">
-      <figcaption className="mb-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+      <figcaption className="mb-3 mt-4 sm:mt-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <div className="min-w-0">
           <h4 className="text-[14px] font-semibold tracking-[-0.01em] text-onyx">
             {title}

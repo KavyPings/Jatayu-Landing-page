@@ -99,23 +99,23 @@ export default function DecisionSlide({ result, link, atRisk, windowS }) {
           ))}
         </ul>
 
-        <div className="mt-8 border-t border-onyx/15 pt-6">
+        <div className="mt-4 border-t border-onyx/15 pt-3">
           <Meta>Response ladder</Meta>
-          <ul className="mt-3">
+          <ul className="mt-2">
             {TIERS.map((t) => {
               const on = result.tier === t.tier;
               return (
                 <li
                   key={t.tier}
-                  className={`flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-onyx/15 py-3 last:border-b-0 ${
-                    on ? 'bg-cloud-2 px-3 text-onyx' : 'px-3 text-ink-3'
+                  className={`flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-onyx/15 py-1.5 last:border-b-0 ${
+                    on ? 'bg-cloud-2 px-2.5 text-onyx font-semibold' : 'px-2.5 text-ink-3'
                   }`}
                 >
-                  <span className="tnum w-14 shrink-0 font-mono text-[12px]">TIER {t.tier}</span>
-                  <span className="min-w-0 flex-1 text-[13px] leading-snug">{t.action}</span>
-                  <span className="tnum shrink-0 font-mono text-[11.5px]">{t.cost}</span>
-                  <span className={`shrink-0 font-mono text-[10.5px] uppercase tracking-[0.14em] ${t.reversible ? '' : 'text-jetstream'}`}>
-                    {t.reversible ? 'reversible' : 'not reversible'}
+                  <span className="tnum w-12 shrink-0 font-mono text-[11px]">TIER {t.tier}</span>
+                  <span className="min-w-0 flex-1 text-[12px] leading-snug">{t.action}</span>
+                  <span className="tnum shrink-0 font-mono text-[11px]">{t.cost}</span>
+                  <span className={`shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] ${t.reversible ? '' : 'text-jetstream font-semibold'}`}>
+                    {t.reversible ? 'reversible' : 'hard-kill'}
                   </span>
                 </li>
               );
@@ -125,41 +125,37 @@ export default function DecisionSlide({ result, link, atRisk, windowS }) {
       </div>
 
       <div className="lg:col-span-5">
-        <Meta>Recommendation</Meta>
+        <Meta>Recommendation Engine Output</Meta>
 
-        {/* A live region: the recommendation is the one thing on the page that
-            changes underneath the reader as upstream controls move, so it is
-            announced rather than silently swapped. */}
         <div
           role="status"
           aria-live="polite"
-          className={`mt-3 border p-5 ${result.gated ? 'border-onyx/25' : 'border-jetstream'}`}
+          className={`mt-2 border p-4 ${result.gated ? 'border-onyx/25' : 'border-jetstream bg-jetstream/5'}`}
         >
           <p
-            className={`font-sans leading-none tracking-[-0.02em] ${result.gated ? 'text-onyx' : 'text-jetstream'}`}
-            style={{ fontSize: result.gated ? '1.85rem' : '2.3rem' }}
+            className={`font-sans font-bold leading-none tracking-[-0.02em] ${result.gated ? 'text-onyx' : 'text-jetstream'}`}
+            style={{ fontSize: result.gated ? '1.6rem' : '2.1rem' }}
           >
             {result.label}
           </p>
 
-          <div className="mt-5 flex flex-wrap items-baseline gap-x-8 gap-y-3">
+          <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">
             <div>
               <span className="label block text-ink-3">Threat score</span>
-              <span className="tnum mt-1 block font-mono text-[19px] text-onyx">
+              <span className="tnum mt-0.5 block font-mono text-[17px] font-semibold text-onyx">
                 {result.total.toFixed(2)}
-                <span className="text-ink-3"> +/- {result.band.toFixed(2)}</span>
+                <span className="text-ink-3 text-[12px]"> +/- {result.band.toFixed(2)}</span>
               </span>
             </div>
             <div>
               <span className="label block text-ink-3">Confidence</span>
-              <span className={`tnum mt-1 block font-mono text-[19px] ${result.gated ? 'text-jetstream' : 'text-onyx'}`}>
+              <span className={`tnum mt-0.5 block font-mono text-[17px] font-semibold ${result.gated ? 'text-jetstream' : 'text-onyx'}`}>
                 {result.confidence.toFixed(2)}
               </span>
             </div>
           </div>
 
-          {/* Confidence against its gate. A single measure, so a meter, not a chart. */}
-          <div className="mt-5">
+          <div className="mt-3">
             <div className="relative h-1.5 w-full bg-cloud-2">
               <div
                 className={`absolute inset-y-0 left-0 ${result.gated ? 'bg-jetstream' : 'bg-onyx'}`}
@@ -167,29 +163,25 @@ export default function DecisionSlide({ result, link, atRisk, windowS }) {
               />
               <div className="absolute inset-y-[-4px] w-px bg-onyx/25" style={{ left: `${CONFIDENCE_GATE * 100}%` }} />
             </div>
-            <p className="mt-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink-3">
-              Gate at {CONFIDENCE_GATE.toFixed(2)}, configurable per deployment
+            <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+              Gate threshold {CONFIDENCE_GATE.toFixed(2)}
             </p>
           </div>
         </div>
 
-        <div className="mt-5 border-l border-onyx/25 pl-4 sm:pl-5">
-          <p className="label mb-2 text-ink-2">Rationale, written to the audit log</p>
-          <p className="max-w-[52ch] text-[13.5px] leading-relaxed text-ink-2">{rationale({ result, link, atRisk, windowS })}</p>
+        <div className="mt-3 border-l-2 border-onyx/25 pl-3">
+          <p className="label mb-1 text-ink-2">Audit Rationale</p>
+          <p className="max-w-[52ch] text-[12px] leading-relaxed text-ink-2">{rationale({ result, link, atRisk, windowS })}</p>
         </div>
 
         {result.gated ? (
-          <div className="mt-5 border-l-2 border-jetstream pl-4 sm:pl-5">
-            <p className="label mb-1.5 text-jetstream">Safety Safeguard</p>
-            <p className="max-w-[52ch] text-[13px] leading-relaxed text-ink-2">
+          <div className="mt-3 border-l-2 border-jetstream pl-3">
+            <p className="label mb-1 text-jetstream">Safety Safeguard</p>
+            <p className="max-w-[52ch] text-[12px] leading-relaxed text-ink-2">
               Low confidence triggers automatic HOLD & GATHER instead of risky guessing.
             </p>
           </div>
         ) : null}
-
-        <p className="mt-4 max-w-[52ch] font-mono text-[11.5px] text-ink-3">
-          Human-in-the-loop: System proposes, operator approves. Overrides logged for model tuning.
-        </p>
       </div>
     </div>
   );

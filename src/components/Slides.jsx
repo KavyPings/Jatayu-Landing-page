@@ -23,7 +23,7 @@ const DISPLAY_SM = 'clamp(2rem, 4.2vw, 3.9rem)';
 const DISPLAY_SPLIT = 'clamp(1.75rem, 2.9vw, 2.9rem)';
 
 export function FieldSlide({ children, className = '' }) {
-  return <div className={`flex h-full w-full flex-col justify-end pb-10 pt-24 ${className}`}>{children}</div>;
+  return <div className={`flex h-full w-full flex-col justify-end pb-20 pt-28 sm:pt-32 overflow-y-auto ${className}`}>{children}</div>;
 }
 
 /** Headline on the field, instrument on a Cloud panel beside it. */
@@ -32,21 +32,21 @@ export function SplitSlide({ stage, kicker, children, footer }) {
     <div className="grid h-full w-full grid-cols-1 items-stretch lg:grid-cols-12">
       <div className="flex min-h-0 flex-col justify-end overflow-y-auto px-6 pb-8 pt-24 sm:px-10 lg:col-span-4 lg:px-[40px]">
         {stage ? (
-          <p className="rise label mb-5 text-cloud/65">
+          <p className="rise label mb-5 text-cloud/85 font-medium shadow-subheading">
             Stage {stage.stage}
-            <span className="mx-2 text-cloud/35">/</span>
+            <span className="mx-2 text-cloud/40">/</span>
             {stage.status === 'working' ? 'Working today' : stage.status === 'mocked' ? 'Mocked input' : 'Built to depth'}
           </p>
         ) : null}
-        <h2 className="rise display text-cloud" style={{ fontSize: DISPLAY_SPLIT }}>
+        <h2 className="rise display text-cloud shadow-heading drop-shadow-lg" style={{ fontSize: DISPLAY_SPLIT }}>
           {stage ? stage.name : kicker}
         </h2>
-        {stage ? <p className="rise mt-5 max-w-[34ch] text-[17px] leading-[1.3] tracking-[-0.01em] text-cloud/80">{stage.kicker}</p> : null}
+        {stage ? <p className="rise mt-5 max-w-[34ch] text-[17px] font-medium leading-[1.3] tracking-[-0.01em] text-cloud shadow-subheading drop-shadow-md">{stage.kicker}</p> : null}
         {footer ? <div className="rise mt-7">{footer}</div> : null}
       </div>
 
-      <Panel className="min-h-0 overflow-y-auto px-6 py-8 sm:px-10 lg:col-span-8 lg:px-12 lg:pb-16 lg:pt-24">
-        <div className="rise mx-auto max-w-[1180px]">{children}</div>
+      <Panel className="min-h-0 overflow-hidden flex flex-col justify-center px-6 py-6 sm:px-10 lg:col-span-8 lg:px-12 lg:pb-12 lg:pt-28 sm:pt-24">
+        <div className="rise mx-auto w-full max-w-[1180px]">{children}</div>
       </Panel>
     </div>
   );
@@ -70,7 +70,7 @@ export function TitleSlide({ onAdvance }) {
           </p>
           <div className="rise lg:col-span-5 lg:col-start-7">
             <p className="max-w-[46ch] text-[16px] leading-[1.4] text-cloud/95 drop-shadow-sm">{HERO.sub}</p>
-            <button type="button" onClick={onAdvance} className="ghost-cloud group mt-7 inline-flex items-center gap-4 px-5 py-3.5 backdrop-blur-xs">
+            <button type="button" onClick={onAdvance} className="ghost-cloud group mt-7 inline-flex items-center gap-4 px-5 py-3.5">
               <span className="text-[14px] font-medium tracking-[-0.01em]">Walk the pipeline</span>
               <ArrowRight size={15} weight="light" aria-hidden="true" className="transition-transform duration-500 ease-deck group-hover:translate-x-1" />
             </button>
@@ -93,7 +93,7 @@ export function GapSlide() {
 
         <ol className="rise mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-2 xl:grid-cols-4">
           {INCIDENTS.map((inc) => (
-            <li key={inc.place} className="rounded-none backdrop-blur-xs bg-onyx/30 p-4 border border-cloud/15">
+            <li key={inc.place} className="rounded-none p-4 border border-cloud/30 bg-transparent">
               <Rule tone="cloud" />
               <p className="tnum mt-4 font-mono text-[12px] tracking-[0.08em] text-peach font-medium">{inc.year}</p>
               <h3 className="mt-1.5 text-[20px] font-semibold leading-tight tracking-[-0.01em] text-cloud">{inc.place}</h3>
@@ -189,32 +189,32 @@ export function EconomicsSlide() {
         </div>
       </Figure>
 
-      <div className="mt-12 border-t border-onyx/25 pt-8">
-        <div className="grid gap-x-10 gap-y-8 md:grid-cols-3">
+      <div className="mt-6 border-t border-onyx/25 pt-4">
+        <div className="grid gap-x-10 gap-y-4 md:grid-cols-3">
           {TRIAGE.map((t, i) => (
             <div key={t.label}>
-              <p className="max-w-[32ch] text-[13px] leading-snug text-ink-2">{t.label}</p>
-              <p className={`tnum mt-3 display ${i === 0 ? 'text-ink-3' : 'text-onyx'}`} style={{ fontSize: 'clamp(1.9rem, 3.4vw, 2.9rem)' }}>
+              <p className="max-w-[32ch] text-[12.5px] leading-snug text-ink-2">{t.label}</p>
+              <p className={`tnum mt-1.5 font-sans font-bold [text-shadow:none] ${i === 0 ? 'text-ink-3' : 'text-onyx'}`} style={{ fontSize: 'clamp(1.7rem, 3vw, 2.5rem)' }}>
                 {t.crore} Cr
               </p>
             </div>
           ))}
           <div>
-            <p className="max-w-[32ch] text-[13px] leading-snug text-ink-2">Annual saving from correct triage alone</p>
-            <p className="tnum mt-3 display text-jetstream" style={{ fontSize: 'clamp(1.9rem, 3.4vw, 2.9rem)' }}>
+            <p className="max-w-[32ch] text-[12.5px] leading-snug text-ink-2">Annual saving from correct triage alone</p>
+            <p className="tnum mt-1.5 font-sans font-bold [text-shadow:none] text-jetstream" style={{ fontSize: 'clamp(1.7rem, 3vw, 2.5rem)' }}>
               {(TRIAGE[0].crore - TRIAGE[1].crore).toFixed(0)} Cr
             </p>
           </div>
         </div>
 
-        <div className="mt-10 grid gap-8 border-t border-onyx/15 pt-8 md:grid-cols-2">
+        <div className="mt-5 grid gap-6 border-t border-onyx/15 pt-4 md:grid-cols-2">
           {LATENCY_CHECK.cases.map((c) => (
             <div key={c.label}>
-              <p className="text-[13px] leading-snug text-ink-2">{c.label}</p>
-              <p className="tnum mt-2 display text-onyx" style={{ fontSize: 'clamp(1.6rem, 2.8vw, 2.3rem)' }}>
+              <p className="text-[12.5px] leading-snug text-ink-2">{c.label}</p>
+              <p className="tnum mt-1 font-sans font-bold [text-shadow:none] text-onyx" style={{ fontSize: 'clamp(1.4rem, 2.4vw, 2rem)' }}>
                 {c.margin}
               </p>
-              <p className="mt-2 max-w-[42ch] text-[12.5px] leading-relaxed text-ink-3">
+              <p className="mt-1 max-w-[42ch] text-[12px] leading-relaxed text-ink-3">
                 {c.flight} seconds of flight time against a {LATENCY_CHECK.budgetLo} to {LATENCY_CHECK.budgetHi} second budget.
               </p>
             </div>
@@ -231,23 +231,23 @@ export function StatusSlide() {
   return (
     <FieldSlide>
       <Inset>
-        <h2 className="rise display max-w-[16ch] text-cloud" style={{ fontSize: DISPLAY_SM }}>
+        <h2 className="rise display max-w-full sm:max-w-[28ch] text-cloud shadow-heading drop-shadow-xl leading-tight pt-1" style={{ fontSize: DISPLAY_SM }}>
           What runs. And what we assert.
         </h2>
 
-        <div className="rise mt-11 grid gap-x-12 gap-y-10 lg:grid-cols-12">
-          <div className="lg:col-span-7">
+        <div className="rise mt-10 grid gap-x-8 gap-y-8 lg:grid-cols-12">
+          <div className="lg:col-span-7 rounded-none bg-transparent p-6 border border-cloud/30">
             <Rule tone="cloud" />
             <div className="mt-4 flex items-baseline justify-between gap-6">
-              <h3 className="text-[19px] font-semibold tracking-[-0.01em] text-cloud">Built and demonstrated</h3>
-              <span className="tnum font-mono text-[12px] text-peach font-medium">4 of 7</span>
+              <h3 className="text-[19px] font-semibold tracking-[-0.01em] text-cloud shadow-heading">Built and demonstrated</h3>
+              <span className="tnum font-mono text-[12px] text-peach font-semibold">4 of 7</span>
             </div>
-            <ul className="mt-6 grid gap-x-10 gap-y-6 sm:grid-cols-2">
+            <ul className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2">
               {PROOF.built.map((it) => (
                 <li key={it.stage}>
                   <div className="flex items-baseline gap-3">
-                    <span className="label text-peach">Stage {it.stage}</span>
-                    <span className="text-[15px] font-medium leading-tight text-cloud">{it.name}</span>
+                    <span className="label text-peach font-bold shadow-subheading">Stage {it.stage}</span>
+                    <span className="text-[15px] font-medium leading-tight text-cloud shadow-subheading">{it.name}</span>
                   </div>
                   <p className="mt-1.5 max-w-[38ch] text-[12.5px] leading-relaxed text-cloud/90">{it.backing}</p>
                 </li>
@@ -255,20 +255,20 @@ export function StatusSlide() {
             </ul>
           </div>
 
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-5 rounded-none bg-transparent p-6 border border-cloud/35">
             <Rule tone="cloud" />
             <div className="mt-4 flex items-baseline justify-between gap-6">
-              <h3 className="text-[19px] font-semibold tracking-[-0.01em] text-cloud/90">Mocked or assumed</h3>
-              <span className="tnum font-mono text-[12px] text-peach font-medium">3 of 7</span>
+              <h3 className="text-[19px] font-semibold tracking-[-0.01em] text-cloud shadow-heading">Mocked or assumed</h3>
+              <span className="tnum font-mono text-[12px] text-peach font-semibold">3 of 7</span>
             </div>
-            <ul className="mt-6 space-y-6">
+            <ul className="mt-6 space-y-5">
               {PROOF.asserted.map((it) => (
-                <li key={it.stage}>
+                <li key={it.stage} className="border-b border-cloud/15 pb-4 last:border-b-0">
                   <div className="flex items-baseline gap-3">
-                    <span className="label text-cloud/70">Stage {it.stage}</span>
-                    <span className="text-[15px] font-medium leading-tight text-cloud/95">{it.name}</span>
+                    <span className="label text-peach font-bold shadow-subheading">Stage {it.stage}</span>
+                    <span className="text-[15px] font-medium leading-tight text-cloud shadow-subheading">{it.name}</span>
                   </div>
-                  <p className="mt-1.5 max-w-[44ch] text-[12.5px] leading-relaxed text-cloud/85">{it.backing}</p>
+                  <p className="mt-1.5 max-w-[44ch] text-[12.5px] leading-relaxed text-cloud/95">{it.backing}</p>
                 </li>
               ))}
             </ul>
