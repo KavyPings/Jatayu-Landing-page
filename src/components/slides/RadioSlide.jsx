@@ -99,47 +99,40 @@ export default function RadioSlide({ link, onLink, stage }) {
           <span className="font-mono text-[11px] text-ink-3">{link.band}</span>
         </div>
 
-        <div className="mt-6">
+        <div className="mt-4">
           <Meta>Link class attached to the track</Meta>
-          <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+          <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
             {LINK_CLASSES.map((l) => (
               <button
                 key={l.id}
                 type="button"
                 onClick={() => onLink(l.id)}
                 aria-pressed={l.id === link.id}
-                className={`border px-3 py-3 text-left transition-colors duration-300 ${
-                  l.id === link.id ? 'border-onyx/25 bg-cloud-2 text-onyx' : 'border-onyx/15 text-ink-3 hover:border-onyx/25 hover:text-ink-2'
+                className={`border px-2.5 py-2 text-left transition-colors duration-300 ${
+                  l.id === link.id ? 'border-onyx/25 bg-cloud-2 text-onyx font-semibold' : 'border-onyx/15 text-ink-3 hover:border-onyx/25 hover:text-ink-2'
                 }`}
               >
-                <span className="block font-mono text-[11.5px] leading-tight">{l.label}</span>
-                <span className={`mt-1 block font-mono text-[10px] ${l.id === link.id ? 'text-ink-2' : 'text-ink-3'}`}>{l.band}</span>
+                <span className="block font-mono text-[11px] leading-tight">{l.label}</span>
+                <span className={`mt-0.5 block font-mono text-[10px] ${l.id === link.id ? 'text-ink-2' : 'text-ink-3'}`}>{l.band}</span>
               </button>
             ))}
           </div>
         </div>
 
-        <div className="mt-6 border border-onyx/15 p-4">
-          <p className="text-[13px] leading-relaxed text-onyx">{link.meaning}</p>
-          <p className="mt-2 text-[13px] leading-relaxed text-ink-2">{link.implication}</p>
-          <p className="mt-3 font-mono text-[11px] text-ink-3">
-            Link risk {link.risk.toFixed(2)}. Flows straight into the threat score on the last slide.
+        <div className="mt-3 border border-onyx/15 p-2.5">
+          <p className="text-[12px] font-semibold leading-snug text-onyx">{link.meaning}</p>
+          <p className="mt-1 font-mono text-[11px] font-semibold text-jetstream">
+            Link risk factor: {link.risk.toFixed(2)}
           </p>
         </div>
       </div>
 
       <div className="lg:col-span-5">
-        <div className="border-l border-onyx/25 pl-4 sm:pl-5">
-          <p className="label mb-2 text-ink-2">Corrected design</p>
-          <p className="max-w-[60ch] text-[13.5px] leading-relaxed text-ink-2">
-            RF runs in parallel, not as a gate. It contributes an early bearing cue and a link-type attribute on an already confirmed
-            track. And RF silent stops being a null result: it means autonomous, which means jamming is useless, which means escalate.
+        <div className="border-l-2 border-onyx/20 pl-3">
+          <p className="label text-[10px] text-onyx">RF Silent Protocol</p>
+          <p className="mt-1 text-[11.5px] leading-snug text-ink-2">
+            Autonomous flight bypasses RF jamming → triggers kinetic soft/hard-kill tier.
           </p>
-        </div>
-
-        <div className="mt-6 border-l border-onyx/25 pl-4 sm:pl-5">
-          <p className="label mb-2 text-ink-2">Legal position</p>
-          <p className="max-w-[60ch] text-[13.5px] leading-relaxed text-ink-2">{stage.legal}</p>
         </div>
       </div>
     </div>

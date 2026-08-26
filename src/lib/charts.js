@@ -24,13 +24,13 @@
  * hovering or only by reading a colour.
  */
 
-export const SURFACE = '#ffffff';
-export const ACCENT = '#001489';
-export const NEUTRAL = '#7b7889';
-export const ONYX = '#000000';
+export const SURFACE = '#d1e8e2';
+export const ACCENT = '#116466';
+export const NEUTRAL = '#d9b08c';
+export const ONYX = '#2c3531';
 
-export const RAMP_4 = ['#3c3a4a', '#605d72', '#8a879a', '#b5b3bf'];
-export const RAMP_7 = ['#2f2d3b', '#434151', '#585566', '#6d6a7c', '#847f93', '#9b97a8', '#b2afbb'];
+export const RAMP_4 = ['#2c3531', '#116466', '#d9b08c', '#ffcb9a'];
+export const RAMP_7 = ['#1c2320', '#2c3531', '#116466', '#4f8c8d', '#d9b08c', '#e6be9c', '#ffcb9a'];
 
 /** The 2px surface gap that separates touching marks. Never a stroke. */
 export const GAP = 2;

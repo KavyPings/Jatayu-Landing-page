@@ -154,9 +154,9 @@ export default function SpecFinderSlide({ windowS, onWindowChange }) {
 
       <div className="xl:col-span-2">
         <Meta>Observation window</Meta>
-        <div className="mt-3 flex items-baseline gap-3">
-          <span className="tnum font-mono text-[34px] leading-none text-onyx">{windowS.toFixed(1)}</span>
-          <span className="font-mono text-[12px] text-ink-3">seconds of track</span>
+        <div className="mt-2 flex items-baseline gap-3">
+          <span className="tnum font-mono text-[26px] leading-none text-onyx">{windowS.toFixed(1)}</span>
+          <span className="font-mono text-[11.5px] text-ink-3">seconds</span>
         </div>
         <input
           type="range"
@@ -166,33 +166,22 @@ export default function SpecFinderSlide({ windowS, onWindowChange }) {
           value={windowS}
           onChange={(e) => onWindowChange(Number(e.target.value))}
           aria-label="Spec Finder observation window, seconds"
-          className="mt-5 w-full"
+          className="mt-2.5 w-full"
         />
-        <p className="mt-3 text-[12.5px] leading-relaxed text-ink-3">
-          This is the accuracy against latency tradeoff, and it is the dominant term in the whole latency budget. Drag it and every
-          downstream number on the next slides moves with it.
-        </p>
 
-        <dl className="mt-7">
+        <dl className="mt-3.5">
           {[
-            ['v_max, upper 95 pct bound', `${env.vUpper.toFixed(2)} m/s`],
-            ['v_max sigma', `${env.vSigma.toFixed(2)} m/s`],
-            ['a_lat max', `${env.aLatMax.toFixed(1)} m/s2`],
-            ['R_min, minimum turn radius', `${env.rMin.toFixed(0)} m`],
+            ['v_max (upper 95%)', `${env.vUpper.toFixed(1)} m/s`],
+            ['R_min (turn radius)', `${env.rMin.toFixed(0)} m`],
             ['Climb rate max', `${env.climbMax.toFixed(1)} m/s`],
             ['Fused confidence', env.confidence.toFixed(2)],
           ].map(([k, v], i) => (
-            <div key={k} className={`flex items-baseline justify-between gap-4 py-2.5 ${i === 0 ? '' : 'border-t border-onyx/15'}`}>
-              <dt className="font-mono text-[11.5px] text-ink-2">{k}</dt>
-              <dd className="tnum font-mono text-[13px] text-onyx">{v}</dd>
+            <div key={k} className={`flex items-baseline justify-between gap-3 py-1.5 ${i === 0 ? '' : 'border-t border-onyx/15'}`}>
+              <dt className="font-mono text-[11px] text-ink-2">{k}</dt>
+              <dd className="tnum font-mono text-[12px] font-semibold text-onyx">{v}</dd>
             </div>
           ))}
         </dl>
-
-        <p className="mt-4 max-w-[46ch] text-[12.5px] leading-relaxed text-ink-3">
-          Sensor rates are the ones the method needs: radar at {SENSORS.radar.rateHz} Hz for range, camera at {SENSORS.camera.rateHz} Hz
-          for bearing, both on hardware timestamps. Radar alone cannot see the angles. The camera alone cannot see the scale.
-        </p>
       </div>
     </div>
   );

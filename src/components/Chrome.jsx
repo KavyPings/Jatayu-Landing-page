@@ -94,23 +94,23 @@ export function Reel({ index, onSelect, onPrev, onNext }) {
           </div>
 
           <nav aria-label="Slides" className="no-scrollbar min-w-0 flex-1 overflow-x-auto">
-            <ol className="flex min-w-max lg:min-w-0">
+            <ol className="flex h-full min-w-max lg:min-w-0">
               {SLIDES.map((s, i) => {
                 const on = i === index;
                 return (
-                  <li key={s.id} className="min-w-0 border-r border-cloud/15 last:border-r-0 lg:flex-1">
+                  <li key={s.id} className="min-w-0 flex-1 shrink-0 max-w-[140px] lg:max-w-none overflow-hidden border-r border-cloud/15 last:border-r-0">
                     <button
                       type="button"
                       onClick={() => onSelect(i)}
                       aria-current={on ? 'step' : undefined}
-                      className="group relative flex h-full w-[136px] flex-col items-start justify-center gap-1 px-3 py-2.5 text-left lg:w-auto lg:min-w-0"
+                      className="group relative flex h-full w-full max-w-full overflow-hidden flex-col items-start justify-center gap-0.5 px-2.5 py-1.5 text-left"
                     >
-                      <span className={`label transition-opacity duration-500 ${on ? 'text-cloud opacity-100' : 'text-cloud/55'}`}>
+                      <span className={`label text-[9.5px] tracking-wider transition-opacity duration-500 whitespace-nowrap overflow-hidden text-ellipsis max-w-full ${on ? 'text-cloud opacity-100 font-semibold' : 'text-cloud/55'}`}>
                         {s.sub}
                       </span>
                       <span
-                        className={`truncate text-[12.5px] leading-tight transition-opacity duration-500 ${
-                          on ? 'text-cloud' : 'text-cloud/60 group-hover:text-cloud/85'
+                        className={`whitespace-normal break-words line-clamp-2 text-[11px] sm:text-[11.5px] leading-tight max-w-full overflow-hidden transition-opacity duration-500 ${
+                          on ? 'text-cloud font-medium' : 'text-cloud/60 group-hover:text-cloud/85'
                         }`}
                       >
                         {s.reel}

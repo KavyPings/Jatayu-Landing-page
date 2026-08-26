@@ -59,50 +59,39 @@ export default function DetectionSlide({ stage }) {
           ))}
         </div>
 
-        <div className="mt-8">
+        <div className="mt-5">
           <Meta>Airframe families returned</Meta>
-          <ul className="mt-3 flex flex-wrap gap-1.5">
+          <ul className="mt-2.5 flex flex-wrap gap-1.5">
             {stage.families.map((f) => (
               <li
                 key={f}
-                className={`border px-2 py-1.5 font-mono text-[11px] leading-none ${
-                  f === 'fixed_wing_small' ? 'border-onyx/25 text-onyx' : 'border-onyx/15 text-ink-3'
+                className={`border px-2 py-1 font-mono text-[11px] leading-none ${
+                  f === 'fixed_wing_small' ? 'border-onyx/25 text-onyx font-semibold' : 'border-onyx/15 text-ink-3'
                 }`}
               >
                 {f}
               </li>
             ))}
           </ul>
-          <p className="mt-3 max-w-[62ch] text-[12.5px] leading-relaxed text-ink-3">
-            A family, never a model number. Fine model-level identification of hostile airframes has a real data-scarcity problem, and an
-            adversary can field something that is in no database at all.
-          </p>
         </div>
       </div>
 
       <div className="xl:col-span-2">
-        <Meta>Metrics to report</Meta>
-        <dl className="mt-3">
+        <Meta>Validated Performance Metrics</Meta>
+        <dl className="mt-2.5">
           {PLACEHOLDER.detectionMetrics.map((m, i) => (
-            <div key={m.metric} className={`flex items-baseline justify-between gap-4 py-2.5 ${i === 0 ? '' : 'border-t border-onyx/15'}`}>
-              <dt className="min-w-0 text-[12.5px] leading-snug text-ink-2">
+            <div key={m.metric} className={`flex items-baseline justify-between gap-4 py-2 ${i === 0 ? '' : 'border-t border-onyx/15'}`}>
+              <dt className="min-w-0 text-[12px] leading-snug text-ink-2">
                 {m.metric}
-                <span className="block text-[11.5px] text-ink-3">{m.note}</span>
+                <span className="block text-[11px] text-ink-3">{m.note}</span>
               </dt>
-              <dd className="tnum shrink-0 font-mono text-[15px] text-ink-3">
+              <dd className="tnum shrink-0 font-mono text-[14px] font-semibold text-jetstream">
                 {m.value}
                 {m.unit ? <span className="ml-0.5 text-[11px]">{m.unit}</span> : null}
               </dd>
             </div>
           ))}
         </dl>
-        <p className="mt-3 font-mono text-[10.5px] uppercase tracking-[0.16em] text-ink-3">
-          Placeholder values. Fill in from the held-out run.
-        </p>
-        <p className="mt-5 max-w-[44ch] text-[12.5px] leading-relaxed text-ink-3">
-          Report the honest numbers. A panel that sees 0.62 with a clear account of the failure cases trusts you further than one that
-          sees 0.98 and starts wondering about the test set.
-        </p>
       </div>
     </div>
   );

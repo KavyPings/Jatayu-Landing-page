@@ -161,15 +161,15 @@ export default function ReachabilitySlide({ vMax, rMin, horizon, onVMax, onRMin,
       </div>
 
       <div className="xl:col-span-2">
-        <Meta>Envelope from Stage D</Meta>
+        <Meta>Envelope Controls</Meta>
 
-        <div className="mt-4 space-y-6">
+        <div className="mt-3 space-y-3">
           <div>
             <div className="flex items-baseline justify-between gap-4">
-              <label htmlFor="rs-v" className="font-mono text-[11.5px] text-ink-2">
+              <label htmlFor="rs-v" className="font-mono text-[11px] text-ink-2">
                 v_max
               </label>
-              <span className="tnum font-mono text-[15px] text-onyx">{vMax.toFixed(1)} m/s</span>
+              <span className="tnum font-mono text-[13.5px] font-semibold text-onyx">{vMax.toFixed(1)} m/s</span>
             </div>
             <input
               id="rs-v"
@@ -179,16 +179,16 @@ export default function ReachabilitySlide({ vMax, rMin, horizon, onVMax, onRMin,
               step="0.5"
               value={vMax}
               onChange={(e) => onVMax(Number(e.target.value))}
-              className="mt-3 w-full"
+              className="mt-1.5 w-full"
             />
           </div>
 
           <div>
             <div className="flex items-baseline justify-between gap-4">
-              <label htmlFor="rs-r" className="font-mono text-[11.5px] text-ink-2">
+              <label htmlFor="rs-r" className="font-mono text-[11px] text-ink-2">
                 R_min
               </label>
-              <span className="tnum font-mono text-[15px] text-onyx">{rMin.toFixed(0)} m</span>
+              <span className="tnum font-mono text-[13.5px] font-semibold text-onyx">{rMin.toFixed(0)} m</span>
             </div>
             <input
               id="rs-r"
@@ -198,21 +198,21 @@ export default function ReachabilitySlide({ vMax, rMin, horizon, onVMax, onRMin,
               step="5"
               value={rMin}
               onChange={(e) => onRMin(Number(e.target.value))}
-              className="mt-3 w-full"
+              className="mt-1.5 w-full"
             />
           </div>
 
           <div>
-            <span className="font-mono text-[11.5px] text-ink-2">Horizon</span>
-            <div className="mt-3 flex gap-1.5">
+            <span className="font-mono text-[11px] text-ink-2">Horizon</span>
+            <div className="mt-1.5 flex gap-1.5">
               {horizons.map((h) => (
                 <button
                   key={h}
                   type="button"
                   onClick={() => onHorizon(h)}
                   aria-pressed={h === horizon}
-                  className={`flex-1 border px-2 py-2 font-mono text-[11.5px] transition-colors duration-300 ${
-                    h === horizon ? 'border-onyx/25 bg-cloud-2 text-onyx' : 'border-onyx/15 text-ink-3 hover:text-ink-2'
+                  className={`flex-1 border px-1.5 py-1 font-mono text-[11px] transition-colors duration-300 ${
+                    h === horizon ? 'border-onyx/25 bg-cloud-2 text-onyx font-semibold' : 'border-onyx/15 text-ink-3 hover:text-ink-2'
                   }`}
                 >
                   t+{h}s
@@ -222,26 +222,13 @@ export default function ReachabilitySlide({ vMax, rMin, horizon, onVMax, onRMin,
           </div>
         </div>
 
-        <p className="mt-6 text-[12.5px] leading-relaxed text-ink-3">
-          A tighter turn radius fattens the crescent sideways. A higher top speed pushes it further out. The shape is decided by the
-          physics, not by anyone drawing a circle.
-        </p>
-
-        <div className="mt-7">
+        <div className="mt-3.5">
           <Meta>Containment result</Meta>
-          <ul className="mt-3">
+          <ul className="mt-1.5">
             {atRisk.map((a) => (
-              <li key={a.id} className="flex items-baseline justify-between gap-4 border-t border-onyx/15 py-2.5 first:border-t-0">
-                <span className="min-w-0 text-[13px] text-jetstream">{a.name}</span>
-                <span className="tnum shrink-0 font-mono text-[12px] text-jetstream">reachable at {a.firstReachableS.toFixed(1)} s</span>
-              </li>
-            ))}
-            {clear.map((a) => (
-              <li key={a.id} className="flex items-baseline justify-between gap-4 border-t border-onyx/15 py-2.5">
-                <span className="min-w-0 text-[13px] text-ink-3">{a.name}</span>
-                <span className="shrink-0 font-mono text-[12px] text-ink-3">
-                  {a.firstReachableS == null ? 'clear' : `${a.firstReachableS.toFixed(1)} s`}
-                </span>
+              <li key={a.id} className="flex items-baseline justify-between gap-3 border-t border-onyx/15 py-1 first:border-t-0">
+                <span className="min-w-0 text-[12px] font-semibold text-jetstream">{a.name}</span>
+                <span className="tnum shrink-0 font-mono text-[11px] text-jetstream">t+{a.firstReachableS.toFixed(1)}s</span>
               </li>
             ))}
           </ul>
