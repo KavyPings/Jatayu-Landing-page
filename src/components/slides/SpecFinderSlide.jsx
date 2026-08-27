@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
+import { Play } from '@phosphor-icons/react';
 import { convergence, envelopeAt, SENSORS, TRUTH } from '../../lib/specfinder.js';
 import { ACCENT, NEUTRAL, SURFACE, bandPath, linePath, linear } from '../../lib/charts.js';
 import { DataTable, Figure, LegendKey, Meta } from '../ui/Primitives.jsx';
+import SpecFinderViewer from './SpecFinderViewer.jsx';
 
 /**
  * Stage D. The figure Doc 2 calls the most persuasive single panel in the whole
@@ -17,6 +19,7 @@ const Y = [13, 50];
 
 export default function SpecFinderSlide({ windowS, onWindowChange }) {
   const [hover, setHover] = useState(null);
+  const [demoOpen, setDemoOpen] = useState(false);
   const data = useMemo(() => convergence({ tMax: 8, step: 0.1 }), []);
   const env = envelopeAt(windowS);
 
@@ -208,10 +211,17 @@ export default function SpecFinderSlide({ windowS, onWindowChange }) {
           ))}
         </dl>
 
-        <p className="mt-2.5 border-t border-onyx/15 pt-2 text-[11px] leading-snug text-ink-3">
-          Not a lookup, not a prediction, not the decision.
-        </p>
+        <button
+          type="button"
+          onClick={() => setDemoOpen(true)}
+          className="ghost group mt-3.5 inline-flex w-full items-center justify-center gap-2 px-3 py-2"
+        >
+          <Play size={13} weight="fill" aria-hidden="true" className="text-jetstream" />
+          <span className="label">Launch live IMM-EKF simulation</span>
+        </button>
       </div>
+
+      {demoOpen ? <SpecFinderViewer onClose={() => setDemoOpen(false)} /> : null}
     </div>
   );
 }
