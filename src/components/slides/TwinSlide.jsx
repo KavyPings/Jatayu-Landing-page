@@ -1,7 +1,19 @@
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ArrowsOut, CubeTransparent, X } from '@phosphor-icons/react';
 import { BASE_ASSETS, PERIMETER, SENSOR_SITES, SENSOR_LABEL, centroid } from '../../lib/basemap.js';
 import { toPath, fitProjector } from '../../lib/dubins.js';
 import { RAMP_4, SURFACE } from '../../lib/charts.js';
 import { Meta } from '../ui/Primitives.jsx';
+
+/* The interactive twin ships as a static asset in /public, so it resolves the
+   same over the dev server and the file:// production build. It is a self-
+   contained WebGL page with three.js vendored locally, so it runs with no
+   network — the same constraint the deck itself is built for. The iframe is
+   mounted only on launch, so its second WebGL context never competes with the
+   deck backdrop during the talk. */
+const TWIN_URL = `${import.meta.env.BASE_URL}twin/index.html`;
+const TWIN_POSTER = `${import.meta.env.BASE_URL}twin/poster.png`;
 
 /**
  * Stage F. The registry view of the same notional station.
@@ -13,7 +25,7 @@ import { Meta } from '../ui/Primitives.jsx';
  * legend, never on a rainbow.
  */
 
-const VIEW = { w: 400, h: 236 };
+const VIEW = { w: 400, h: 198 };
 /* Fitted to the perimeter, so the plan fills its frame instead of floating in it. */
 const project = fitProjector([PERIMETER], VIEW.w, VIEW.h, 0.05);
 
@@ -26,15 +38,41 @@ const BANDS = [
 ];
 const bandFor = (c) => BANDS.find((b) => c >= b.min);
 
-const YAML = `assets:
-  - id: MUN-01
-    name: Munitions storage
-    criticality: 0.95
-  - id: FUEL-01
-    name: Fuel farm
-    criticality: 0.90`;
+/** Fullscreen, on-demand mount of the interactive twin. Portalled to the body
+    so the deck's transformed track does not become its containing block. */
+function TwinViewer({ onClose }) {
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+      // Keep arrows/space from reaching the deck while the viewer is up.
+      e.stopPropagation();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [onClose]);
+
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex flex-col bg-onyx/95 backdrop-blur-sm">
+      <div className="flex items-center justify-between border-b border-cloud/15 px-5 py-2.5">
+        <span className="label text-cloud/80">AEGIS-D · Interactive digital twin · runs offline</span>
+        <button
+          type="button"
+          onClick={onClose}
+          className="ghost-cloud inline-flex items-center gap-2 px-3 py-1.5"
+          aria-label="Close the interactive twin"
+        >
+          <X size={14} weight="bold" aria-hidden="true" />
+          <span className="label">Close</span>
+        </button>
+      </div>
+      <iframe src={TWIN_URL} title="AEGIS-D interactive digital twin" className="min-h-0 w-full flex-1 border-0 bg-onyx" />
+    </div>,
+    document.body,
+  );
+}
 
 export default function TwinSlide() {
+  const [viewerOpen, setViewerOpen] = useState(false);
   const unit = project([1000, 0])[0] - project([0, 0])[0];
   const sensorGroups = ['radar', 'eo', 'rf'].map((kind) => ({
     kind,
@@ -104,7 +142,7 @@ export default function TwinSlide() {
         </svg>
 
         {/* Scale legend for the criticality ramp. Magnitude always gets one. */}
-        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1.5">
           <span className="label text-ink-3">Criticality</span>
           {BANDS.map((b) => (
             <span key={b.label} className="inline-flex items-center gap-2">
@@ -114,7 +152,7 @@ export default function TwinSlide() {
           ))}
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1.5">
           {sensorGroups.map((g) => (
             <span key={g.kind} className="inline-flex items-center gap-2">
               <svg width="10" height="10" aria-hidden="true">
@@ -135,13 +173,32 @@ export default function TwinSlide() {
       </div>
 
       <div className="lg:col-span-5">
-        <div>
-          <Meta>Station Asset Configuration (YAML)</Meta>
-          <pre className="mt-2.5 overflow-x-auto border border-onyx/15 bg-cloud-2 p-3 font-mono text-[10.5px] leading-[1.6] text-ink-2">
-            <code>{YAML}</code>
-          </pre>
-        </div>
+        <Meta>Interactive 3D twin</Meta>
+        <button
+          type="button"
+          onClick={() => setViewerOpen(true)}
+          className="group relative mt-2.5 block w-full overflow-hidden border border-onyx/20 bg-cloud-2"
+          aria-label="Launch the interactive 3D digital twin"
+        >
+          <img
+            src={TWIN_POSTER}
+            alt="Perspective view of the notional base in the 3D digital twin: hangars, runway, fuel tanks and the perimeter fence."
+            className="block w-full"
+          />
+          <span className="absolute inset-0 flex items-center justify-center bg-onyx/25 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
+            <span className="inline-flex items-center gap-2 border border-cloud/70 bg-onyx/70 px-3.5 py-2 text-cloud">
+              <ArrowsOut size={14} weight="bold" aria-hidden="true" />
+              <span className="label">Launch interactive twin</span>
+            </span>
+          </span>
+        </button>
+        <p className="mt-2 flex items-start gap-1.5 text-[11.5px] leading-snug text-ink-3">
+          <CubeTransparent size={14} weight="light" aria-hidden="true" className="mt-0.5 shrink-0 text-ink-2" />
+          <span>Live WebGL model of the notional base — drag to rotate, scroll to zoom, click an asset to inspect. Vendored three.js, runs with no network.</span>
+        </p>
       </div>
+
+      {viewerOpen ? <TwinViewer onClose={() => setViewerOpen(false)} /> : null}
     </div>
   );
 }

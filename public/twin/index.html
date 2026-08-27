@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AEGIS-D Digital Twin 3D — Ops Console</title>
+<style>
+:root{
+  --ink:#12150d; --panel:#1b2014; --panel2:#232a19; --line:#39422a;
+  --text:#d8dcc4; --dim:#8d9478; --amber:#e8a33d; --amber-hi:#ffc46b;
+  --crit:#d64550; --high:#dd7a45; --mod:#d3a23e; --low:#57b06d;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--ink);color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:13px;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:16px;padding:10px 18px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#1a1f12,#14180e);flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand h1{font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:26px;letter-spacing:.06em;color:var(--amber-hi)}
+.brand .sub{font-size:10px;color:var(--dim);letter-spacing:.14em;text-transform:uppercase}
+.clock{margin-left:auto;display:flex;align-items:center;gap:12px}
+.zulu{font-size:16px;font-weight:600;color:var(--amber);letter-spacing:.08em}
+.badge{font-size:10px;letter-spacing:.14em;padding:3px 8px;border:1px solid var(--line);color:var(--dim);text-transform:uppercase;border-radius:2px}
+.badge.sim{color:var(--low);border-color:#2f4a35}
+.btnrow{display:flex;gap:6px;flex-wrap:wrap}
+.btnrow button{font-family:inherit;font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:var(--panel);color:var(--dim);border:1px solid var(--line);padding:6px 11px;cursor:pointer;border-radius:2px;transition:all .15s}
+.btnrow button:hover{color:var(--text);border-color:var(--amber)}
+.btnrow button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.btnrow button.active{background:var(--amber);color:#1a1508;border-color:var(--amber);font-weight:600}
+.btnrow button.danger.active{background:var(--crit);border-color:var(--crit);color:#fff}
+main{flex:1;display:flex;min-height:0}
+.view-wrap{flex:1;position:relative;min-width:0}
+#c3d{width:100%;height:100%;display:block;cursor:grab}
+#c3d.dragging{cursor:grabbing}
+.hud-hint{position:absolute;left:12px;bottom:10px;font-size:10px;color:rgba(230,232,210,.75);letter-spacing:.08em;text-shadow:0 1px 2px #0008;pointer-events:none}
+.viewbtns{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:6px}
+.viewbtns button{font-family:inherit;font-size:10px;letter-spacing:.1em;text-transform:uppercase;background:rgba(18,21,13,.85);color:var(--dim);border:1px solid var(--line);padding:5px 10px;cursor:pointer;border-radius:2px}
+.viewbtns button:hover{color:var(--amber-hi);border-color:var(--amber)}
+.viewbtns button.on{color:var(--amber);border-color:var(--amber)}
+aside{width:360px;min-width:320px;display:flex;flex-direction:column;border-left:1px solid var(--line);background:var(--panel)}
+.rail-sec{border-bottom:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.rail-sec h2{font-family:'Big Shoulders Display',sans-serif;font-weight:500;font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);padding:9px 14px;border-bottom:1px solid var(--line);background:var(--panel2);display:flex;align-items:center;gap:8px}
+#detail{flex:0 0 auto;max-height:52%;overflow-y:auto}
+#alerts-sec{flex:1;min-height:0}
+#alert-feed{flex:1;overflow-y:auto;padding:6px 0}
+.detail-body{padding:12px 14px}
+.detail-body .asset-name{font-family:'Big Shoulders Display',sans-serif;font-size:22px;font-weight:700;letter-spacing:.04em}
+.meta-row{display:flex;gap:8px;margin:8px 0 12px;flex-wrap:wrap}
+.chip{font-size:10px;padding:2px 8px;border-radius:2px;border:1px solid var(--line);color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
+.chip.tier-CRITICAL{border-color:var(--crit);color:var(--crit)}
+.chip.tier-HIGH{border-color:var(--high);color:var(--high)}
+.chip.tier-MODERATE{border-color:var(--mod);color:var(--mod)}
+.chip.tier-LOW{border-color:var(--low);color:var(--low)}
+.chip.st-OK{border-color:var(--low);color:var(--low)}
+.chip.st-DEGRADED{border-color:var(--mod);color:var(--mod)}
+.chip.st-FAULT,.chip.st-CLOSED{border-color:var(--crit);color:var(--crit)}
+.sensor{margin:9px 0}
+.sensor .lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--dim)}
+.sensor .lbl b{color:var(--text);font-weight:600}
+.bar{height:5px;background:#10130b;border-radius:2px;margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--amber);border-radius:2px;transition:width .6s}
+.bar i.warn{background:var(--mod)}.bar i.crit{background:var(--crit)}
+.deps{margin-top:12px;font-size:11px}
+.deps h4{font-size:9px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;margin-bottom:5px}
+.deps span{display:inline-block;background:var(--panel2);border:1px solid var(--line);padding:2px 7px;margin:2px 3px 2px 0;border-radius:2px;cursor:pointer}
+.deps span:hover{border-color:var(--amber);color:var(--amber-hi)}
+.alert{padding:7px 14px;border-left:3px solid var(--line);margin:4px 8px;background:var(--panel2);font-size:11px;border-radius:0 2px 2px 0;animation:slideIn .25s ease}
+@keyframes slideIn{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:none}}
+.alert .t{color:var(--dim);font-size:9px;letter-spacing:.08em}
+.alert.sev-CRITICAL{border-left-color:var(--crit)}
+.alert.sev-WARNING{border-left-color:var(--mod)}
+.alert.sev-INFO{border-left-color:var(--low)}
+.alert b{color:var(--text)}
+.count{font-size:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1px 7px;color:var(--amber)}
+footer{border-top:1px solid var(--line);background:#14180e;padding:6px 16px;display:flex;gap:26px;overflow-x:auto;white-space:nowrap;font-size:11px}
+footer .tk{display:flex;gap:7px;align-items:baseline}
+footer .tk .k{color:var(--dim);font-size:9px;letter-spacing:.12em;text-transform:uppercase}
+footer .tk .v{color:var(--amber);font-weight:600}
+footer .tk .v.bad{color:var(--crit)}
+@media (max-width:900px){main{flex-direction:column}aside{width:100%;min-width:0;max-height:45%;flex-direction:row}.rail-sec{flex:1;border-left:1px solid var(--line)}#detail{max-height:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand"><h1>AEGIS-D</h1><span class="sub">Digital Twin 3D · Notional Base</span></div>
+  <div class="btnrow" role="group" aria-label="Scenario injects">
+    <button data-sc="NORMAL" class="active">Normal Ops</button>
+    <button data-sc="POWER" class="danger">Power Fault</button>
+    <button data-sc="RUNWAY" class="danger">Runway FOD</button>
+    <button data-sc="BREACH" class="danger">Perimeter Breach</button>
+  </div>
+  <div class="clock">
+    <span class="badge sim">Simulation</span>
+    <span class="badge">Fictional layout</span>
+    <span class="zulu" id="zulu">--:--:--Z</span>
+  </div>
+</header>
+
+<main>
+  <div class="view-wrap">
+    <canvas id="c3d"></canvas>
+    <div class="viewbtns">
+      <button id="v-over">Overview</button>
+      <button id="v-flight">Flightline</button>
+      <button id="v-north">North sector</button>
+      <button id="v-labels" class="on">Labels</button>
+      <button id="v-crit">Criticality tint</button>
+    </div>
+    <div class="hud-hint">drag rotate · shift-drag pan · scroll zoom · click a building to inspect</div>
+  </div>
+  <aside>
+    <section class="rail-sec" id="detail"><h2>Asset detail</h2><div class="detail-body" id="detail-body"></div></section>
+    <section class="rail-sec" id="alerts-sec"><h2>Alert feed <span class="count" id="alert-count">0</span></h2><div id="alert-feed"></div></section>
+  </aside>
+</main>
+<footer id="ticker"></footer>
+
+<script src="./three.min.js"></script>
+<script>
+/* =====================================================================
+   AEGIS-D DIGITAL TWIN 3D
+   Same ontology + telemetry + scenario engine as v1, rendered as an
+   explorable 3D base. Map px -> world: (px-800)*0.1, (py-760)*0.1
+   ===================================================================== */
+const TIER_COLOR={CRITICAL:0xc4525e,HIGH:0xd67c4e,MODERATE:0xd0a13f,LOW:0x4da566};
+const S3=0.1, W=(px,py)=>({x:(px-800)*S3, z:(py-760)*S3});
+
+/* ---------- ontology (positions in map px, reused from v2 layout) ---------- */
+const ASSETS=[
+ {id:'runway',name:'Runway 09/27',zone:'Flightline',tier:'CRITICAL',deps:['atc'],at:[795,822],
+  sensors:[{k:'Pavement condition',u:'PCI',v:87,min:0,max:100,warn:70,crit:55,drift:.05,dir:-1},
+           {k:'FOD detections /hr',u:'',v:0,min:0,max:10,warn:1,crit:3,drift:.1,invert:true},
+           {k:'Surface temp',u:'°C',v:31,min:-10,max:70,drift:.3}]},
+ {id:'taxiway',name:'Taxiway',zone:'Flightline',tier:'HIGH',deps:['runway'],at:[795,875],noLabel:true,
+  sensors:[{k:'Pavement condition',u:'PCI',v:82,min:0,max:100,warn:70,crit:55,drift:.05,dir:-1}]},
+ {id:'apron',name:'Aircraft Apron',zone:'Flightline',tier:'CRITICAL',deps:['fuel'],at:[460,1145],
+  sensors:[{k:'Occupied stands',u:'/12',v:7,min:0,max:12,drift:.4,int:true},
+           {k:'Lighting circuit',u:'%',v:100,min:0,max:100,warn:80,crit:50,dir:-1,drift:.02}]},
+ {id:'atc',name:'ATC Tower',zone:'Flightline',tier:'CRITICAL',deps:['power','comms'],at:[958,1000],
+  sensors:[{k:'Radar feed uptime',u:'%',v:99.8,min:0,max:100,warn:97,crit:90,dir:-1,drift:.02},
+           {k:'Active tracks',u:'',v:4,min:0,max:30,drift:.6,int:true},
+           {k:'Wind',u:'kt',v:9,min:0,max:60,warn:28,crit:40,drift:.4}]},
+ {id:'radar',name:'Radar Site',zone:'Flightline',tier:'CRITICAL',deps:['power'],at:[1438,1318],
+  sensors:[{k:'Coverage health',u:'%',v:98,min:0,max:100,warn:92,crit:80,dir:-1,drift:.05},
+           {k:'Rotation',u:'rpm',v:12,min:0,max:15,warn:9,crit:5,dir:-1,drift:.02}]},
+ {id:'fuel',name:'Fuel Farm',zone:'Sustainment',tier:'CRITICAL',deps:['power'],at:[514,588],
+  sensors:[{k:'Tank level',u:'%',v:74,min:0,max:100,warn:30,crit:15,dir:-1,drift:.06},
+           {k:'Leak sensors',u:'ppm',v:0,min:0,max:50,warn:5,crit:12,invert:true,drift:.05},
+           {k:'Vapor pressure',u:'kPa',v:14,min:0,max:40,warn:24,crit:32,drift:.1}]},
+ {id:'ammo',name:'Ammo Storage',zone:'Sustainment',tier:'CRITICAL',deps:['power'],at:[858,482],
+  sensors:[{k:'Magazine temp',u:'°C',v:19,min:-5,max:45,warn:27,crit:32,drift:.08},
+           {k:'Humidity',u:'%',v:41,min:0,max:100,warn:60,crit:75,drift:.15},
+           {k:'Access events /day',u:'',v:3,min:0,max:20,drift:.2,int:true}]},
+ {id:'cp',name:'Command Post',zone:'C2',tier:'CRITICAL',deps:['power','comms'],at:[915,1155],
+  sensors:[{k:'C2 link status',u:'%',v:100,min:0,max:100,warn:95,crit:80,dir:-1,drift:.01},
+           {k:'UPS reserve',u:'min',v:118,min:0,max:120,warn:45,crit:15,dir:-1,drift:.01}]},
+ {id:'comms',name:'Comms / SATCOM',zone:'C2',tier:'HIGH',deps:['power'],at:[1193,1150],
+  sensors:[{k:'SATCOM link',u:'%',v:99,min:0,max:100,warn:94,crit:85,dir:-1,drift:.06},
+           {k:'Bandwidth util',u:'%',v:38,min:0,max:100,warn:80,crit:93,drift:.5}]},
+ {id:'power',name:'Power Substation',zone:'C2',tier:'HIGH',deps:[],at:[1071,977],
+  sensors:[{k:'Load',u:'%',v:57,min:0,max:100,warn:85,crit:95,drift:.3},
+           {k:'Bus voltage dev',u:'%',v:0.4,min:0,max:10,warn:3,crit:6,invert:true,drift:.05},
+           {k:'Backup gen fuel',u:'%',v:96,min:0,max:100,warn:40,crit:20,dir:-1,drift:.01}]},
+ {id:'water',name:'Water Plant',zone:'Sustainment',tier:'MODERATE',deps:['power'],at:[1210,990],
+  sensors:[{k:'Reservoir',u:'%',v:88,min:0,max:100,warn:35,crit:20,dir:-1,drift:.03},
+           {k:'Line pressure',u:'psi',v:62,min:0,max:120,warn:45,crit:35,dir:-1,drift:.15}]},
+ {id:'h1',name:'Hangar 1',zone:'Flightline',tier:'HIGH',deps:['power','apron'],at:[255,1300],
+  sensors:[{k:'Door cycles /day',u:'',v:6,min:0,max:40,drift:.3,int:true},
+           {k:'Fire suppression',u:'%',v:100,min:0,max:100,warn:99,crit:90,dir:-1,drift:0}]},
+ {id:'h2',name:'Hangar 2',zone:'Flightline',tier:'HIGH',deps:['power','apron'],at:[537,1300],
+  sensors:[{k:'Door cycles /day',u:'',v:4,min:0,max:40,drift:.3,int:true},
+           {k:'Fire suppression',u:'%',v:100,min:0,max:100,warn:99,crit:90,dir:-1,drift:0}]},
+ {id:'h3',name:'Hangar 3',zone:'Flightline',tier:'MODERATE',deps:['power'],at:[780,1290],
+  sensors:[{k:'Occupancy',u:'%',v:60,min:0,max:100,drift:.4,int:true}]},
+ {id:'h4',name:'Hangar 4',zone:'Flightline',tier:'MODERATE',deps:['power'],at:[906,1290],
+  sensors:[{k:'Occupancy',u:'%',v:45,min:0,max:100,drift:.4,int:true}]},
+ {id:'h5',name:'Hangar 5',zone:'Flightline',tier:'MODERATE',deps:['power'],at:[1032,1290],
+  sensors:[{k:'Occupancy',u:'%',v:30,min:0,max:100,drift:.4,int:true}]},
+ {id:'motor',name:'Motor Pool',zone:'Sustainment',tier:'MODERATE',deps:['fuel'],at:[1322,1014],
+  sensors:[{k:'Vehicles ready',u:'/24',v:21,min:0,max:24,warn:14,crit:8,dir:-1,drift:.1,int:true}]},
+ {id:'wh',name:'Warehouse',zone:'Sustainment',tier:'LOW',deps:['power'],at:[1441,1006],
+  sensors:[{k:'Stock fill',u:'%',v:71,min:0,max:100,warn:25,crit:12,dir:-1,drift:.04}]},
+ {id:'barracks',name:'Barracks A/B',zone:'Personnel',tier:'MODERATE',deps:['power','water'],at:[1200,585],
+  sensors:[{k:'Occupancy',u:'%',v:78,min:0,max:100,drift:.15,int:true},
+           {k:'HVAC health',u:'%',v:97,min:0,max:100,warn:85,crit:70,dir:-1,drift:.04}]},
+ {id:'admin',name:'Admin / HQ',zone:'Personnel',tier:'LOW',deps:['power','comms'],at:[678,1400],
+  sensors:[{k:'Occupancy',u:'%',v:64,min:0,max:100,drift:.3,int:true},
+           {k:'Energy draw',u:'kW',v:112,min:0,max:400,warn:300,crit:360,drift:.8}]},
+ {id:'gate1',name:'Main Gate',zone:'Security',tier:'LOW',deps:[],at:[218,762],
+  sensors:[{k:'Vehicles /hr',u:'',v:14,min:0,max:120,drift:1.2,int:true},
+           {k:'Badge failures /hr',u:'',v:0,min:0,max:20,warn:3,crit:6,invert:true,drift:.1,int:true}]},
+ {id:'gate2',name:'Gate 2',zone:'Security',tier:'LOW',deps:[],at:[1474,1128],
+  sensors:[{k:'Vehicles /hr',u:'',v:5,min:0,max:120,drift:.6,int:true},
+           {k:'Intrusion sensors',u:'evt',v:0,min:0,max:10,warn:1,crit:2,invert:true,drift:0,int:true}]},
+];
+const byId=Object.fromEntries(ASSETS.map(a=>[a.id,a]));
+const PERIM=[[230,405],[915,318],[1395,462],[1520,700],[1512,1055],[1445,1360],[1080,1500],[420,1500],[95,1240],[85,720]];
+const PERIM_ROAD=[[395,468],[915,325],[1392,468],[1392,900],[1452,1100],[1440,1240],[1245,1268],[1180,1460],[600,1478],[218,1452],[130,1240],[130,900],[218,760],[380,470]];
+const ROADS=[[[516,600],[300,760]],[[892,504],[892,760]],[[790,888],[790,1240],[1060,1240]],
+ [[958,1026],[1070,978]],[[1070,1029],[1210,956]],[[1210,1024],[1180,1140]],[[1140,977],[1262,1010]],
+ [[440,888],[440,1075]],[[250,1225],[250,1440],[600,1460]],[[672,1380],[900,1460]],
+ [[1245,1268],[1438,1318]],[[540,1362],[600,1420]]];
+
+/* ---------- sim state ---------- */
+const S={scenario:'NORMAL',t0:Date.now(),status:{},selected:'runway',alerts:[],alertSeen:new Set(),scStart:0,critTint:false,labelsOn:true};
+ASSETS.forEach(a=>S.status[a.id]='OK');
+
+/* ---------- three.js scene ---------- */
+const canvas=document.getElementById('c3d');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xaec6d8);
+scene.fog=new THREE.Fog(0xaec6d8,180,420);
+const camera=new THREE.PerspectiveCamera(52,2,0.5,900);
+
+/* lighting */
+const hemi=new THREE.HemisphereLight(0xcfe4ef,0x4d5a38,0.75);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff2dc,1.15);
+sun.position.set(120,160,70);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-130;sun.shadow.camera.right=130;
+sun.shadow.camera.top=130;sun.shadow.camera.bottom=-130;
+sun.shadow.camera.far=450;sun.shadow.bias=-0.0004;
+scene.add(sun);
+
+/* materials helper */
+const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:o.r??.9,metalness:o.m??.05,...o.x});
+const CONCRETE=0xb9b6ac,PAVE=0x54534f,ROOF=0x6d6f66,BROWN=0x7a6a52;
+
+/* ---------- terrain ---------- */
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(700,700,1,1),M(0x8b9a66));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+// mottled patches
+for(let i=0;i<90;i++){
+  const p=new THREE.Mesh(new THREE.CircleGeometry(2+Math.random()*8,10),M(0x76885a,{x:{transparent:true,opacity:.5}}));
+  p.rotation.x=-Math.PI/2;p.position.set((Math.random()-.5)*560,0.012+Math.random()*0.004,(Math.random()-.5)*560);
+  p.receiveShadow=true;scene.add(p);
+}
+// inside-base apron of lighter dirt
+function inPoly(px,py,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+  const xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];
+  if(((yi>py)!==(yj>py))&&(px<(xj-xi)*(py-yi)/(yj-yi)+xi))c=true}return c}
+
+/* trees (outside fence) */
+const trunkG=new THREE.CylinderGeometry(.14,.2,1.1,6),crownG=new THREE.ConeGeometry(1.1,2.6,7);
+const trunkM=M(0x5b4630),crownM=M(0x4c6b3a);
+for(let i=0;i<160;i++){
+  const px=Math.random()*1600,py=Math.random()*1520;
+  if(inPoly(px,py,PERIM))continue;
+  const w=W(px,py),g=new THREE.Group();
+  const t=new THREE.Mesh(trunkG,trunkM);t.position.y=.55;
+  const c=new THREE.Mesh(crownG,crownM);c.position.y=2.3;c.castShadow=true;
+  const s=.7+Math.random()*.9;g.scale.setScalar(s);
+  g.add(t,c);g.position.set(w.x,0,w.z);scene.add(g);
+}
+
+/* fence */
+{
+  const postG=new THREE.CylinderGeometry(.05,.05,1.6,5),postM=M(0x3c3a30);
+  const railM=new THREE.LineBasicMaterial({color:0x2c2a22});
+  for(let i=0;i<PERIM.length;i++){
+    const a=W(...PERIM[i]),b=W(...PERIM[(i+1)%PERIM.length]);
+    const d=Math.hypot(b.x-a.x,b.z-a.z),n=Math.max(2,Math.round(d/4));
+    const pts=[];
+    for(let k=0;k<=n;k++){
+      const x=a.x+(b.x-a.x)*k/n,z=a.z+(b.z-a.z)*k/n;
+      const p=new THREE.Mesh(postG,postM);p.position.set(x,.8,z);scene.add(p);
+      pts.push(new THREE.Vector3(x,1.5,z),new THREE.Vector3(x,1.0,z));
+    }
+    const top=pts.filter((_,idx)=>idx%2===0);
+    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(top),railM));
+  }
+}
+
+/* roads */
+function stripBetween(a,b,w,y,mat){
+  const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);
+  const m=new THREE.Mesh(new THREE.BoxGeometry(len,0.04,w),mat);
+  m.position.set((a.x+b.x)/2,y,(a.z+b.z)/2);
+  m.rotation.y=-Math.atan2(dz,dx);m.receiveShadow=true;return m;
+}
+const roadM=M(BROWN),perimM=M(0x6e6e66);
+ROADS.forEach(seg=>{for(let i=0;i<seg.length-1;i++)
+  scene.add(stripBetween(W(...seg[i]),W(...seg[i+1]),0.9,0.025,roadM))});
+for(let i=0;i<PERIM_ROAD.length;i++)
+  scene.add(stripBetween(W(...PERIM_ROAD[i]),W(...PERIM_ROAD[(i+1)%PERIM_ROAD.length]),1.1,0.03,perimM));
+
+/* runway + taxiway + buffer */
+const asset3d={}; // id -> {group, tintables:[{mesh,orig}], beacon}
+function reg(id,group,tintables,beacon){asset3d[id]={group,tintables,beacon};group.traverse(o=>o.userData.assetId=id);scene.add(group)}
+function beaconFor(x,y,z){
+  const b=new THREE.Mesh(new THREE.SphereGeometry(.35,10,10),
+    new THREE.MeshStandardMaterial({color:0x57b06d,emissive:0x57b06d,emissiveIntensity:.9,roughness:.4}));
+  b.position.set(x,y,z);return b;
+}
+function labelSprite(text){
+  const c=document.createElement('canvas');c.width=512;c.height=128;
+  const ctx=c.getContext('2d');
+  ctx.font='600 44px IBM Plex Mono, monospace';
+  const w=ctx.measureText(text).width+36;
+  ctx.fillStyle='rgba(18,21,13,.82)';ctx.fillRect((512-w)/2,26,w,72);
+  ctx.strokeStyle='rgba(232,163,61,.9)';ctx.lineWidth=3;ctx.strokeRect((512-w)/2,26,w,72);
+  ctx.fillStyle='#efeee2';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(text,256,64);
+  const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));
+  sp.scale.set(11,2.75,1);sp.userData.isLabel=true;return sp;
+}
+
+{ // runway
+  const g=new THREE.Group(),tint=[];
+  const rw=new THREE.Mesh(new THREE.BoxGeometry(133,.06,4.6),M(PAVE));
+  const c=W(795,822);rw.position.set(c.x,.03,c.z);rw.receiveShadow=true;g.add(rw);tint.push(rw);
+  // centerline dashes
+  const dashM=M(0xf0efe4);
+  for(let x=-62;x<=62;x+=6){
+    const d=new THREE.Mesh(new THREE.BoxGeometry(3,.02,.28),dashM);
+    d.position.set(c.x+x,.07,c.z);g.add(d);
+  }
+  // threshold numbers via canvas planes
+  function numPlane(txt,x,rot){
+    const cv=document.createElement('canvas');cv.width=128;cv.height=128;
+    const ctx=cv.getContext('2d');ctx.fillStyle='#f0efe4';ctx.font='700 84px IBM Plex Mono';
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,64,64);
+    const p=new THREE.Mesh(new THREE.PlaneGeometry(3.4,3.4),
+      new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true}));
+    p.rotation.x=-Math.PI/2;p.rotation.z=rot;p.position.set(x,.075,c.z);g.add(p);
+  }
+  numPlane('09',c.x-58,-Math.PI/2);numPlane('27',c.x+58,Math.PI/2);
+  const bcn=beaconFor(c.x-60,2.2,c.z-3);g.add(bcn);
+  const lb=labelSprite('RUNWAY 09/27');lb.position.set(c.x,5,c.z-4);g.add(lb);
+  reg('runway',g,tint,bcn);
+}
+{ // taxiway
+  const g=new THREE.Group(),c=W(795,875);
+  const tw=new THREE.Mesh(new THREE.BoxGeometry(133,.05,2.6),M(0x5e5d58));
+  tw.position.set(c.x,.026,c.z);tw.receiveShadow=true;g.add(tw);
+  const bcn=beaconFor(c.x+62,1.6,c.z);g.add(bcn);
+  reg('taxiway',g,[tw],bcn);
+}
+{ // buffer visualization (spatial constraint)
+  const c=W(795,838);
+  const buf=new THREE.Mesh(new THREE.PlaneGeometry(135,16.4),
+    new THREE.MeshBasicMaterial({color:0xd64550,transparent:true,opacity:.05,depthWrite:false}));
+  buf.rotation.x=-Math.PI/2;buf.position.set(c.x,.015,c.z);scene.add(buf);
+}
+{ // apron
+  const g=new THREE.Group(),c=W(460,1145),tint=[];
+  const ap=new THREE.Mesh(new THREE.BoxGeometry(61,.05,15),M(0x8f8d84));
+  ap.position.set(c.x,.026,c.z);ap.receiveShadow=true;g.add(ap);tint.push(ap);
+  // stand markings
+  for(let i=0;i<6;i++){
+    const mk=new THREE.Mesh(new THREE.BoxGeometry(.2,.02,6),M(0xd9d264));
+    mk.position.set(c.x-25+i*10,.06,c.z);g.add(mk);
+  }
+  // parked aircraft
+  for(const px of [-20,-3,14]){
+    const acp=makeAircraft(0xcfd4de);acp.scale.setScalar(.9);
+    acp.position.set(c.x+px,.35,c.z+2.5);acp.rotation.y=Math.PI/2;g.add(acp);
+  }
+  const bcn=beaconFor(c.x-28,2,c.z-6);g.add(bcn);
+  const lb=labelSprite('APRON');lb.position.set(c.x,4.5,c.z);g.add(lb);
+  reg('apron',g,tint,bcn);
+}
+
+/* building factories */
+function hangar(cw,ch,cd,color){
+  const g=new THREE.Group(),tint=[];
+  const body=new THREE.Mesh(new THREE.BoxGeometry(cw,ch,cd),M(color));
+  body.position.y=ch/2;body.castShadow=true;body.receiveShadow=true;g.add(body);tint.push(body);
+  // arched roof: half-cylinder
+  const roof=new THREE.Mesh(new THREE.CylinderGeometry(cd/2,cd/2,cw,18,1,false,0,Math.PI),M(ROOF));
+  roof.rotation.z=Math.PI/2;roof.position.y=ch;roof.castShadow=true;g.add(roof);tint.push(roof);
+  // door stripe
+  const door=new THREE.Mesh(new THREE.BoxGeometry(cw*.7,ch*.75,.1),M(0x4a4d45));
+  door.position.set(0,ch*.42,cd/2+.05);g.add(door);
+  return {g,tint};
+}
+function box(cw,ch,cd,color){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(cw,ch,cd),M(color));
+  m.position.y=ch/2;m.castShadow=true;m.receiveShadow=true;return m;
+}
+function makeAircraft(color){
+  const g=new THREE.Group(),mat=M(color,{r:.5,m:.35});
+  const fus=new THREE.Mesh(new THREE.CylinderGeometry(.28,.22,3.4,10),mat);
+  fus.rotation.x=Math.PI/2;g.add(fus);
+  const nose=new THREE.Mesh(new THREE.ConeGeometry(.28,.8,10),mat);
+  nose.rotation.x=Math.PI/2;nose.position.z=2.1;g.add(nose);
+  const wing=new THREE.Mesh(new THREE.BoxGeometry(3.6,.08,1),mat);wing.position.z=.1;g.add(wing);
+  const tail=new THREE.Mesh(new THREE.BoxGeometry(1.4,.07,.6),mat);tail.position.z=-1.5;g.add(tail);
+  const fin=new THREE.Mesh(new THREE.BoxGeometry(.07,.7,.6),mat);fin.position.set(0,.38,-1.5);g.add(fin);
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true});
+  return g;
+}
+
+/* hangars */
+[['h1',255,1300,17,4.2,10,0xa8a294],['h2',537,1300,17,4.2,10,0xa8a294],
+ ['h3',780,1290,8,3,6,0x9e9b8c],['h4',906,1290,8,3,6,0x9e9b8c],['h5',1032,1290,8,3,6,0x9e9b8c]]
+.forEach(([id,px,py,w,h,d,col])=>{
+  const {g,tint}=hangar(w,h,d,col);const c=W(px,py);
+  g.position.set(c.x,0,c.z);
+  const bcn=beaconFor(0, h+d/2+1.2, 0);g.add(bcn);
+  const lb=labelSprite(byId[id].name.toUpperCase());lb.position.set(0,h+d/2+3.4,0);g.add(lb);
+  reg(id,g,tint,bcn);
+});
+
+/* fuel farm: 3 silver tanks in berm */
+{
+  const g=new THREE.Group(),tint=[],c=W(514,588);
+  const berm=new THREE.Mesh(new THREE.CylinderGeometry(11,12.5,.5,24),M(0x7c8a58));
+  berm.position.set(c.x,.25,c.z);berm.receiveShadow=true;g.add(berm);
+  [[448,590,2.6],[516,572,3],[578,602,2.4]].forEach(([px,py,r])=>{
+    const w=W(px,py);
+    const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r,3.4,20),M(0xc9cdd2,{r:.35,m:.5}));
+    t.position.set(w.x,1.95,w.z);t.castShadow=true;g.add(t);tint.push(t);
+    const cap=new THREE.Mesh(new THREE.CylinderGeometry(r*.35,r*.35,.5,12),M(0x8f959c));
+    cap.position.set(w.x,3.85,w.z);g.add(cap);
+  });
+  const bcn=beaconFor(c.x,6.4,c.z);g.add(bcn);
+  const lb=labelSprite('FUEL FARM');lb.position.set(c.x,8.6,c.z);g.add(lb);
+  reg('fuel',g,tint,bcn);
+}
+/* ammo: 4 earth-covered magazines */
+{
+  const g=new THREE.Group(),tint=[],c=W(858,482);
+  [756,824,892,960].forEach(px=>{
+    const w=W(px,482);
+    const mound=new THREE.Mesh(new THREE.SphereGeometry(2.6,14,10,0,Math.PI*2,0,Math.PI/2),M(0x74844f));
+    mound.scale.set(1,.62,1.35);mound.position.set(w.x,0,w.z);mound.castShadow=true;g.add(mound);tint.push(mound);
+    const door=new THREE.Mesh(new THREE.BoxGeometry(1.4,1.1,.16),M(0x54514a));
+    door.position.set(w.x,.55,w.z+3.4);g.add(door);
+  });
+  const bcn=beaconFor(c.x,4.2,c.z);g.add(bcn);
+  const lb=labelSprite('AMMO STORAGE');lb.position.set(c.x,6.6,c.z);g.add(lb);
+  reg('ammo',g,tint,bcn);
+}
+/* ATC tower */
+{
+  const g=new THREE.Group(),tint=[],c=W(958,1000);
+  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.9,1.15,10,12),M(0xb6b2a6));
+  shaft.position.set(c.x,5,c.z);shaft.castShadow=true;g.add(shaft);tint.push(shaft);
+  const cab=new THREE.Mesh(new THREE.CylinderGeometry(2.1,1.7,1.8,10),M(0x30414d,{r:.3,m:.4}));
+  cab.position.set(c.x,10.9,c.z);cab.castShadow=true;g.add(cab);tint.push(cab);
+  const roofd=new THREE.Mesh(new THREE.ConeGeometry(2.2,.7,10),M(0x9aa0a6));
+  roofd.position.set(c.x,12.1,c.z);g.add(roofd);
+  const ant=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,2.4,5),M(0x333));
+  ant.position.set(c.x,13.6,c.z);g.add(ant);
+  const bcn=beaconFor(c.x,15,c.z);g.add(bcn);
+  const lb=labelSprite('ATC TOWER');lb.position.set(c.x,17.2,c.z);g.add(lb);
+  reg('atc',g,tint,bcn);
+}
+/* radar site: pedestal + rotating dish */
+let radarDish;
+{
+  const g=new THREE.Group(),tint=[],c=W(1438,1318);
+  const pad=new THREE.Mesh(new THREE.CylinderGeometry(4,4,.3,18),M(0x8f8d84));
+  pad.position.set(c.x,.15,c.z);pad.receiveShadow=true;g.add(pad);
+  const ped=new THREE.Mesh(new THREE.CylinderGeometry(.5,.7,3,10),M(0xa9a79c));
+  ped.position.set(c.x,1.8,c.z);ped.castShadow=true;g.add(ped);tint.push(ped);
+  radarDish=new THREE.Group();
+  const dish=new THREE.Mesh(new THREE.CircleGeometry(2.2,20),M(0xd7dadf,{r:.35,m:.4,x:{side:THREE.DoubleSide}}));
+  dish.rotation.x=-Math.PI/2+1.15;dish.position.y=.9;dish.castShadow=true;radarDish.add(dish);
+  const feed=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1.4,5),M(0x555));
+  feed.rotation.x=1.15;feed.position.set(0,1.2,0.6);radarDish.add(feed);
+  radarDish.position.set(c.x,3.3,c.z);g.add(radarDish);tint.push(dish);
+  const bcn=beaconFor(c.x,6.6,c.z);g.add(bcn);
+  const lb=labelSprite('RADAR SITE');lb.position.set(c.x,8.8,c.z);g.add(lb);
+  reg('radar',g,tint,bcn);
+}
+/* command post */
+{
+  const g=new THREE.Group(),c=W(915,1155);
+  const b1=box(9,3.4,7,0xb0a494);b1.position.set(c.x-2,1.7,c.z-2);g.add(b1);
+  const b2=box(6,2.8,6,0xa89c8c);b2.position.set(c.x+4,1.4,c.z+3);g.add(b2);
+  const mast=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,5,5),M(0x333));
+  mast.position.set(c.x-5,5.9,c.z-4);g.add(mast);
+  const bcn=beaconFor(c.x,5.4,c.z);g.add(bcn);
+  const lb=labelSprite('COMMAND POST');lb.position.set(c.x,7.6,c.z);g.add(lb);
+  reg('cp',g,[b1,b2],bcn);
+}
+/* comms/satcom: building + 2 dishes */
+{
+  const g=new THREE.Group(),c=W(1193,1150);
+  const b=box(11,3,10,0xb3aa9a);b.position.set(c.x,1.5,c.z);g.add(b);
+  for(const [dx,dz] of [[-3,-3],[3,2]]){
+    const mnt=new THREE.Mesh(new THREE.CylinderGeometry(.3,.4,1.2,8),M(0x777));
+    mnt.position.set(c.x+dx,3.6,c.z+dz);g.add(mnt);
+    const d=new THREE.Mesh(new THREE.SphereGeometry(1.5,16,12,0,Math.PI*2,0,Math.PI/2.6),M(0xe6e8ea,{r:.3,m:.35,x:{side:THREE.DoubleSide}}));
+    d.rotation.x=-2.2;d.position.set(c.x+dx,4.5,c.z+dz);d.castShadow=true;g.add(d);
+  }
+  const bcn=beaconFor(c.x,7,c.z);g.add(bcn);
+  const lb=labelSprite('COMMS / SATCOM');lb.position.set(c.x,9.2,c.z);g.add(lb);
+  reg('comms',g,[b],bcn);
+}
+/* power substation: fenced pad + transformers + pylons */
+{
+  const g=new THREE.Group(),c=W(1071,977);
+  const pad=new THREE.Mesh(new THREE.BoxGeometry(14,.2,10.4),M(0x9c9a90));
+  pad.position.set(c.x,.1,c.z);pad.receiveShadow=true;g.add(pad);
+  const tints=[pad];
+  for(const dx of [-4,0,4]){
+    const tr=box(2.4,2,2.8,0x76797d);tr.position.set(c.x+dx,1.1,c.z-1.5);g.add(tr);tints.push(tr);
+    const bush=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,1,6),M(0xd8d3c0));
+    bush.position.set(c.x+dx,2.6,c.z-1.5);g.add(bush);
+  }
+  for(const dx of [-5,5]){
+    const py=new THREE.Mesh(new THREE.BoxGeometry(.25,4.6,.25),M(0x666));
+    py.position.set(c.x+dx,2.4,c.z+3);py.castShadow=true;g.add(py);
+    const arm=new THREE.Mesh(new THREE.BoxGeometry(2.6,.18,.18),M(0x666));
+    arm.position.set(c.x+dx,4.3,c.z+3);g.add(arm);
+  }
+  const bcn=beaconFor(c.x,6,c.z);g.add(bcn);
+  const lb=labelSprite('POWER SUBSTATION');lb.position.set(c.x,8.2,c.z);g.add(lb);
+  reg('power',g,tints,bcn);
+}
+/* water plant: big tank + small building (relocated, off runway) */
+{
+  const g=new THREE.Group(),c=W(1210,990);
+  const tank=new THREE.Mesh(new THREE.CylinderGeometry(3.1,3.1,4.2,20),M(0xcfd3c2,{r:.4,m:.3}));
+  tank.position.set(c.x,2.1,c.z);tank.castShadow=true;g.add(tank);
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(3.2,1,20),M(0xa9ada0));
+  roof.position.set(c.x,4.7,c.z);g.add(roof);
+  const shed=box(3,1.8,2.4,0xa39a88);shed.position.set(c.x+4.4,0.9,c.z+1);g.add(shed);
+  const bcn=beaconFor(c.x,6.6,c.z);g.add(bcn);
+  const lb=labelSprite('WATER PLANT');lb.position.set(c.x,8.8,c.z);g.add(lb);
+  reg('water',g,[tank,shed],bcn);
+}
+/* motor pool + warehouse */
+{
+  const g=new THREE.Group(),c=W(1322,1014);
+  const lot=new THREE.Mesh(new THREE.BoxGeometry(12,.08,10),M(0x7f7c72));
+  lot.position.set(c.x,.05,c.z);lot.receiveShadow=true;g.add(lot);
+  const trucks=[];
+  for(let i=0;i<5;i++){
+    const tr=box(1.1,1,2.2,0x6c7752);tr.position.set(c.x-4+i*2,0.55,c.z-2.5);g.add(tr);trucks.push(tr);
+  }
+  const bcn=beaconFor(c.x,3.6,c.z);g.add(bcn);
+  const lb=labelSprite('MOTOR POOL');lb.position.set(c.x,5.8,c.z);g.add(lb);
+  reg('motor',g,[lot,...trucks],bcn);
+}
+{
+  const g=new THREE.Group(),c=W(1441,1006);
+  const b=box(11,4,9,0x8fa08a);b.position.set(c.x,2,c.z);g.add(b);
+  const roof=box(11.6,.3,9.6,0x77876f);roof.position.set(c.x,4.15,c.z);g.add(roof);
+  const bcn=beaconFor(c.x,6,c.z);g.add(bcn);
+  const lb=labelSprite('WAREHOUSE');lb.position.set(c.x,8.2,c.z);g.add(lb);
+  reg('wh',g,[b],bcn);
+}
+/* barracks grid */
+{
+  const g=new THREE.Group(),tint=[],c=W(1200,585);
+  for(let r=0;r<2;r++)for(let col=0;col<6;col++){
+    const w=W(1062+col*48+19,558+r*40+12);
+    const b=box(3.6,2.4,2.3,0xc0a768);b.position.set(w.x,1.2,w.z);g.add(b);tint.push(b);
+    const rf=box(3.9,.25,2.6,0x8a7442);rf.position.set(w.x,2.5,w.z);g.add(rf);
+  }
+  const bcn=beaconFor(c.x,5,c.z);g.add(bcn);
+  const lb=labelSprite('BARRACKS A / B');lb.position.set(c.x,7.2,c.z);g.add(lb);
+  reg('barracks',g,tint,bcn);
+}
+/* admin/hq */
+{
+  const g=new THREE.Group(),c=W(678,1400);
+  const b1=box(7,3.2,6,0x7fa06c);b1.position.set(c.x-2,1.6,c.z-2);g.add(b1);
+  const b2=box(8,2.6,5,0x76976a);b2.position.set(c.x+3,1.3,c.z+3);g.add(b2);
+  const flag=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,5.4,5),M(0xddd));
+  flag.position.set(c.x-6,2.7,c.z+1);g.add(flag);
+  const bcn=beaconFor(c.x,5.4,c.z);g.add(bcn);
+  const lb=labelSprite('ADMIN / HQ');lb.position.set(c.x,7.6,c.z);g.add(lb);
+  reg('admin',g,[b1,b2],bcn);
+}
+/* gates */
+function gate(id,px,py,rot){
+  const g=new THREE.Group(),c=W(px,py);
+  const booth=box(1.8,2.2,1.8,0x6fa878);booth.position.set(c.x,1.1,c.z);g.add(booth);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(3.4,.12,.12),M(0xd8d2c0));
+  arm.position.set(c.x+1.8,1.1,c.z+.9);g.add(arm);
+  const canopy=box(4,0.15,3,0x5b8a63);canopy.position.set(c.x,2.6,c.z);g.add(canopy);
+  g.rotation.y=rot;g.position.set(0,0,0);
+  const bcn=beaconFor(c.x,4,c.z);g.add(bcn);
+  const lb=labelSprite(byId[id].name.toUpperCase());lb.position.set(c.x,6,c.z);g.add(lb);
+  reg(id,g,[booth],bcn);
+}
+gate('gate1',218,762,0);gate('gate2',1474,1128,0);
+
+/* ---------- moving entities ---------- */
+const aircraft=makeAircraft(0xdfe3ee);scene.add(aircraft);
+const patrol=box(1,0.9,2,0x8a8f77);patrol.castShadow=true;scene.add(patrol);
+const fuelTruck=box(1,1,2.4,0xc9a227);fuelTruck.castShadow=true;scene.add(fuelTruck);
+const intruder=new THREE.Mesh(new THREE.SphereGeometry(.5,10,10),
+  new THREE.MeshStandardMaterial({color:0xff4455,emissive:0xff2233,emissiveIntensity:1}));
+intruder.visible=false;scene.add(intruder);
+
+function pathPos(pts,t){
+  const segs=[];let total=0;
+  for(let i=0;i<pts.length;i++){const a=W(...pts[i]),b=W(...pts[(i+1)%pts.length]);
+    const d=Math.hypot(b.x-a.x,b.z-a.z);segs.push({a,b,d});total+=d}
+  let dist=t*total;
+  for(const s of segs){if(dist<=s.d){const f=dist/s.d;
+    return{x:s.a.x+(s.b.x-s.a.x)*f,z:s.a.z+(s.b.z-s.a.z)*f,
+           hdg:Math.atan2(s.b.x-s.a.x,s.b.z-s.a.z)}}dist-=s.d}
+  const a=W(...pts[0]);return{x:a.x,z:a.z,hdg:0};
+}
+const FUEL_LOOP=[[516,600],[300,760],[440,888],[440,1075],[440,888],[300,760]];
+
+/* ---------- camera controls (custom orbit) ---------- */
+const ctrl={target:new THREE.Vector3(0,0,6),theta:-.6,phi:.42,radius:150};
+function applyCam(){
+  const {target,theta,phi,radius}=ctrl;
+  camera.position.set(
+    target.x+radius*Math.cos(phi)*Math.sin(theta),
+    target.y+radius*Math.sin(phi),
+    target.z+radius*Math.cos(phi)*Math.cos(theta));
+  camera.lookAt(target);
+}
+let drag=null;
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,pan:e.shiftKey||e.button===2};canvas.classList.add('dragging');canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
+  if(drag.pan){
+    const right=new THREE.Vector3().subVectors(camera.position,ctrl.target).cross(camera.up).normalize();
+    const fwd=new THREE.Vector3().crossVectors(camera.up,right).normalize();
+    const s=ctrl.radius*.0016;
+    ctrl.target.addScaledVector(right,dx*s).addScaledVector(fwd,dy*s);
+  }else{
+    ctrl.theta-=dx*.005;
+    ctrl.phi=Math.min(1.35,Math.max(.12,ctrl.phi+dy*.004));
+  }
+});
+addEventListener('pointerup',e=>{if(drag&&Math.hypot(e.clientX-(drag.sx??e.clientX),0)<3){}drag=null;canvas.classList.remove('dragging')});
+canvas.addEventListener('wheel',e=>{e.preventDefault();ctrl.radius=Math.min(340,Math.max(18,ctrl.radius*(1+Math.sign(e.deltaY)*.09)))},{passive:false});
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+/* camera flight helper */
+let camAnim=null;
+function flyTo(target,theta,phi,radius){
+  camAnim={t:0,from:{target:ctrl.target.clone(),theta:ctrl.theta,phi:ctrl.phi,radius:ctrl.radius},
+           to:{target:new THREE.Vector3(...target),theta,phi,radius}};
+}
+document.getElementById('v-over').addEventListener('click',()=>flyTo([0,0,6],-.6,.42,150));
+document.getElementById('v-flight').addEventListener('click',()=>flyTo([-20,0,26],-.25,.24,64));
+document.getElementById('v-north').addEventListener('click',()=>flyTo([18,0,-22],2.6,.35,80));
+document.getElementById('v-labels').addEventListener('click',e=>{
+  S.labelsOn=!S.labelsOn;e.target.classList.toggle('on',S.labelsOn);
+  scene.traverse(o=>{if(o.userData.isLabel)o.visible=S.labelsOn});
+});
+document.getElementById('v-crit').addEventListener('click',e=>{
+  S.critTint=!S.critTint;e.target.classList.toggle('on',S.critTint);applyTint();
+});
+function applyTint(){
+  ASSETS.forEach(a=>{
+    const e3=asset3d[a.id];if(!e3)return;
+    e3.tintables.forEach(m=>{
+      if(!m.userData.orig)m.userData.orig=m.material.color.getHex();
+      if(S.critTint){ if(!m.userData.critMat){m.userData.critMat=m.material.clone();m.userData.baseMat=m.material}
+        m.material=m.userData.critMat;m.material.color.setHex(TIER_COLOR[a.tier]); }
+      else if(m.userData.baseMat){ m.material=m.userData.baseMat; }
+    });
+  });
+}
+
+/* ---------- picking ---------- */
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
+let downAt=null;
+canvas.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY]});
+canvas.addEventListener('pointerup',e=>{
+  if(!downAt)return;
+  if(Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])>4){downAt=null;return}
+  downAt=null;
+  const r=canvas.getBoundingClientRect();
+  mouse.x=((e.clientX-r.left)/r.width)*2-1;
+  mouse.y=-((e.clientY-r.top)/r.height)*2+1;
+  ray.setFromCamera(mouse,camera);
+  const hits=ray.intersectObjects(scene.children,true);
+  for(const h of hits){
+    let o=h.object;
+    while(o){ if(o.userData.assetId){select(o.userData.assetId);return} o=o.parent }
+  }
+});
+
+/* ---------- telemetry + scenario engine (shared with v1) ---------- */
+function rnd(){return Math.random()*2-1}
+function stepSensors(){
+  ASSETS.forEach(a=>{a.sensors.forEach(s=>{
+    let v=s.v+rnd()*s.drift+(s.dir||0)*s.drift*.25;
+    if(S.scenario==='POWER'&&a.id==='power'){
+      if(s.k==='Load')v=Math.min(s.max,v+2.2);
+      if(s.k==='Bus voltage dev')v=Math.min(s.max,v+.35);
+      if(s.k==='Backup gen fuel')v=Math.max(0,v-.12);
+    }
+    if(S.scenario==='POWER'&&byId[a.id].deps.includes('power')){
+      if(/uptime|link|status|health|HVAC|suppression|Lighting/i.test(s.k))v=Math.max(s.crit?s.crit-3:60,v-1.4);
+      if(s.k==='UPS reserve')v=Math.max(0,v-.8);
+    }
+    if(S.scenario==='RUNWAY'&&a.id==='runway'&&s.k==='FOD detections /hr')v=Math.min(10,v+.9);
+    if(S.scenario==='BREACH'&&a.id==='gate2'&&s.k==='Intrusion sensors')v=Math.min(10,v+.6);
+    if(S.scenario==='BREACH'&&a.id==='ammo'&&s.k==='Access events /day')v=Math.min(20,v+.3);
+    if(S.scenario==='NORMAL'&&s.base!==undefined)v=v+(s.base-v)*.06;
+    if(s.base===undefined)s.base=s.v;
+    s.v=Math.max(s.min,Math.min(s.max,v));
+  })});
+}
+function sensorLevel(s){
+  if(s.warn===undefined)return'ok';
+  const bad=s.invert?s.v>=(s.crit??Infinity):(s.dir===-1?s.v<=s.crit:s.v>=s.crit);
+  const warn=s.invert?s.v>=s.warn:(s.dir===-1?s.v<=s.warn:s.v>=s.warn);
+  return bad?'crit':warn?'warn':'ok';
+}
+function stepStatus(){
+  ASSETS.forEach(a=>{
+    let st='OK';const lv=a.sensors.map(sensorLevel);
+    if(lv.includes('crit'))st='FAULT';else if(lv.includes('warn'))st='DEGRADED';
+    a.deps.forEach(d=>{if(S.status[d]==='FAULT'&&st==='OK')st='DEGRADED'});
+    if(a.id==='runway'&&S.scenario==='RUNWAY')st='CLOSED';
+    S.status[a.id]=st;
+  });
+}
+function pushAlert(sev,assetId,msg,key){
+  if(key&&S.alertSeen.has(key))return;
+  if(key)S.alertSeen.add(key);
+  S.alerts.unshift({t:zulu(),sev,asset:byId[assetId]?.name??assetId,msg});
+  if(S.alerts.length>60)S.alerts.pop();
+  renderAlerts();
+}
+function stepAlerts(){
+  ASSETS.forEach(a=>{a.sensors.forEach(s=>{
+    const lv=sensorLevel(s),key=a.id+'|'+s.k+'|'+lv;
+    if(lv==='crit')pushAlert('CRITICAL',a.id,`${s.k} at ${fmt(s)} — threshold breach`,key);
+    else if(lv==='warn')pushAlert('WARNING',a.id,`${s.k} at ${fmt(s)} — warning band`,key);
+    else{S.alertSeen.delete(a.id+'|'+s.k+'|crit');S.alertSeen.delete(a.id+'|'+s.k+'|warn')}
+  })});
+}
+function setScenario(sc){
+  S.scenario=sc;S.scStart=Date.now();S.alertSeen.clear();
+  ASSETS.forEach(a=>a.sensors.forEach(s=>{if(s.base!==undefined)s.v=s.base}));
+  document.querySelectorAll('[data-sc]').forEach(b=>b.classList.toggle('active',b.dataset.sc===sc));
+  if(sc==='NORMAL')pushAlert('INFO','cp','Scenario cleared — all systems returning to baseline');
+  if(sc==='POWER')pushAlert('CRITICAL','power','Substation fault injected — dependent assets on UPS/backup');
+  if(sc==='RUNWAY')pushAlert('CRITICAL','runway','FOD detected on Runway 09/27 — runway CLOSED, ops suspended');
+  if(sc==='BREACH')pushAlert('CRITICAL','gate2','Intrusion sensors tripped NE perimeter — response dispatched');
+}
+document.querySelectorAll('[data-sc]').forEach(b=>b.addEventListener('click',()=>setScenario(b.dataset.sc)));
+
+/* ---------- UI ---------- */
+function fmt(s){const v=s.int?Math.round(s.v):Math.round(s.v*10)/10;return v+(s.u?' '+s.u:'')}
+function zulu(){const d=new Date();return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')+':'+String(d.getUTCSeconds()).padStart(2,'0')+'Z'}
+function select(id){
+  S.selected=id;renderDetail();
+  const a=byId[id];if(a){const w=W(...a.at);flyTo([w.x,0,w.z],ctrl.theta,Math.max(.3,ctrl.phi),Math.min(ctrl.radius,55));}
+}
+function renderDetail(){
+  const a=byId[S.selected];if(!a)return;
+  const st=S.status[a.id];
+  const dependents=ASSETS.filter(x=>x.deps.includes(a.id));
+  document.getElementById('detail-body').innerHTML=`
+    <div class="asset-name">${a.name}</div>
+    <div class="meta-row">
+      <span class="chip tier-${a.tier}">${a.tier}</span>
+      <span class="chip st-${st}">${st}</span>
+      <span class="chip">${a.zone}</span>
+    </div>
+    ${a.sensors.map(s=>{const lv=sensorLevel(s);const pct=Math.round(((s.v-s.min)/(s.max-s.min))*100);
+      return`<div class="sensor"><div class="lbl"><span>${s.k}</span><b>${fmt(s)}</b></div>
+      <div class="bar"><i class="${lv==='crit'?'crit':lv==='warn'?'warn':''}" style="width:${pct}%"></i></div></div>`}).join('')}
+    ${a.deps.length?`<div class="deps"><h4>Depends on</h4>${a.deps.map(d=>`<span data-go="${d}">${byId[d].name}</span>`).join('')}</div>`:''}
+    ${dependents.length?`<div class="deps"><h4>Feeds</h4>${dependents.map(d=>`<span data-go="${d.id}">${d.name}</span>`).join('')}</div>`:''}`;
+  document.querySelectorAll('[data-go]').forEach(e=>e.addEventListener('click',()=>select(e.dataset.go)));
+}
+function renderAlerts(){
+  document.getElementById('alert-count').textContent=S.alerts.length;
+  document.getElementById('alert-feed').innerHTML=S.alerts.slice(0,40).map(al=>
+   `<div class="alert sev-${al.sev}"><div class="t">${al.t} · ${al.sev}</div><b>${al.asset}</b> — ${al.msg}</div>`).join('')
+   ||`<div class="alert sev-INFO"><div class="t">standby</div>No active alerts — telemetry nominal.</div>`;
+}
+function renderTicker(){
+  const critAssets=ASSETS.filter(a=>a.tier==='CRITICAL');
+  const faults=ASSETS.filter(a=>['FAULT','CLOSED'].includes(S.status[a.id])).length;
+  const deg=ASSETS.filter(a=>S.status[a.id]==='DEGRADED').length;
+  const fuel=byId.fuel.sensors[0],pwr=byId.power.sensors[0],sat=byId.comms.sensors[0];
+  document.getElementById('ticker').innerHTML=`
+    <span class="tk"><span class="k">Assets</span><span class="v">${ASSETS.length}</span></span>
+    <span class="tk"><span class="k">Faults</span><span class="v ${faults?'bad':''}">${faults}</span></span>
+    <span class="tk"><span class="k">Degraded</span><span class="v ${deg?'bad':''}">${deg}</span></span>
+    <span class="tk"><span class="k">Runway 09/27</span><span class="v ${S.status.runway!=='OK'?'bad':''}">${S.status.runway}</span></span>
+    <span class="tk"><span class="k">Fuel farm</span><span class="v">${fmt(fuel)}</span></span>
+    <span class="tk"><span class="k">Substation load</span><span class="v">${fmt(pwr)}</span></span>
+    <span class="tk"><span class="k">SATCOM</span><span class="v">${fmt(sat)}</span></span>
+    <span class="tk"><span class="k">Critical tier</span><span class="v">${critAssets.filter(a=>S.status[a.id]==='OK').length}/${critAssets.length} OK</span></span>
+    <span class="tk"><span class="k">Spatial rule</span><span class="v">runway buffer · 0 violations</span></span>`;
+}
+
+/* status → beacons + emissive pulse */
+const ST_COLOR={OK:0x57b06d,DEGRADED:0xd3a23e,FAULT:0xd64550,CLOSED:0xd64550};
+function renderStatus3D(t){
+  ASSETS.forEach(a=>{
+    const e3=asset3d[a.id];if(!e3)return;
+    const st=S.status[a.id],col=ST_COLOR[st];
+    e3.beacon.material.color.setHex(col);
+    e3.beacon.material.emissive.setHex(col);
+    const pulse=st==='FAULT'||st==='CLOSED'?(1.2+Math.sin(t*6)*.8):st==='DEGRADED'?(0.9+Math.sin(t*3)*.4):0.9;
+    e3.beacon.material.emissiveIntensity=pulse;
+    const sc=st==='FAULT'||st==='CLOSED'?1+Math.sin(t*6)*.25:1;
+    e3.beacon.scale.setScalar(sc);
+  });
+}
+
+/* ---------- main loops ---------- */
+setInterval(()=>{
+  stepSensors();stepStatus();stepAlerts();
+  renderDetail();renderTicker();
+  document.getElementById('zulu').textContent=zulu();
+},1000);
+
+function resize(){
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  if(canvas.width!==w||canvas.height!==h){
+    renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+  }
+}
+function animate(){
+  requestAnimationFrame(animate);
+  resize();
+  const t=(Date.now()-S.t0)/1000;
+  // camera flight easing
+  if(camAnim){
+    camAnim.t=Math.min(1,camAnim.t+0.035);
+    const e=camAnim.t<.5?2*camAnim.t*camAnim.t:1-Math.pow(-2*camAnim.t+2,2)/2;
+    ctrl.target.lerpVectors(camAnim.from.target,camAnim.to.target,e);
+    ctrl.theta=camAnim.from.theta+(camAnim.to.theta-camAnim.from.theta)*e;
+    ctrl.phi=camAnim.from.phi+(camAnim.to.phi-camAnim.from.phi)*e;
+    ctrl.radius=camAnim.from.radius+(camAnim.to.radius-camAnim.from.radius)*e;
+    if(camAnim.t>=1)camAnim=null;
+  }
+  applyCam();
+  // radar spin (slows when degraded, stops on fault)
+  const rst=S.status.radar;
+  radarDish.rotation.y+=rst==='FAULT'?0:rst==='DEGRADED'?0.012:0.03;
+  // patrol
+  const pp=pathPos(PERIM_ROAD,(t/90)%1);
+  patrol.position.set(pp.x,0.45,pp.z);patrol.rotation.y=pp.hdg;
+  // fuel truck
+  const fp=pathPos(FUEL_LOOP,(t/38)%1);
+  fuelTruck.position.set(fp.x,0.5,fp.z);fuelTruck.rotation.y=fp.hdg;
+  // aircraft cycle
+  if(S.status.runway!=='CLOSED'){
+    aircraft.visible=true;
+    const ph=(t/26)%1;
+    const cA=W(440,1075),cB=W(440,890),cC=W(185,875),cD=W(185,822),rEnd=W(1480,822);
+    let x,y=0.35,z,hdg=0;
+    if(ph<.25){const f=ph/.25;x=cA.x;z=cA.z+(cB.z-cA.z)*f;hdg=Math.atan2(0,cB.z-cA.z)}
+    else if(ph<.35){const f=(ph-.25)/.1;x=cB.x+(cC.x-cB.x)*f;z=cB.z+(cC.z-cB.z)*f;hdg=Math.atan2(cC.x-cB.x,cC.z-cB.z)}
+    else if(ph<.45){const f=(ph-.35)/.1;x=cC.x;z=cC.z+(cD.z-cC.z)*f;hdg=Math.atan2(0,cD.z-cC.z)}
+    else if(ph<.78){const f=(ph-.45)/.33;x=cD.x+(rEnd.x-cD.x)*f;z=cD.z;hdg=Math.PI/2;
+      if(f>.55)y=.35+(f-.55)*10}
+    else{const f=(ph-.78)/.22;x=rEnd.x+f*90;z=cD.z;hdg=Math.PI/2;y=2.3+f*30;
+      aircraft.rotation.x=-.25}
+    if(ph<.78)aircraft.rotation.x=0;
+    aircraft.position.set(x,y,z);aircraft.rotation.y=hdg;
+  }else aircraft.visible=false;
+  // intruder
+  if(S.scenario==='BREACH'){
+    intruder.visible=true;
+    const f=Math.min(1,(Date.now()-S.scStart)/25000);
+    const a=W(1392,470),b=W(1000,482);
+    intruder.position.set(a.x+(b.x-a.x)*f,0.5+Math.sin(t*4)*.1,a.z+(b.z-a.z)*f);
+  }else intruder.visible=false;
+  renderStatus3D(t);
+  renderer.render(scene,camera);
+}
+
+/* boot */
+applyCam();select('runway');renderAlerts();renderTicker();
+pushAlert('INFO','cp','AEGIS-D 3D twin online — layout v2, spatial validation passed');
+document.getElementById('zulu').textContent=zulu();
+animate();
+</script>
+</body>
+</html>

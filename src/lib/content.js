@@ -89,23 +89,23 @@ export const STAGES = [
     id: 'specfinder',
     stage: 'D',
     name: 'Spec Finder',
-    kicker: 'In-flight envelope estimation',
+    kicker: 'Track history to a filtered flight state',
     status: 'simulated',
     statusNote: 'Validated against ground truth in simulation.',
     body: [
       {
-        q: 'Database-Free Identification',
-        a: 'Measures speed, climb rate, and turn radius directly from flight track, eliminating database lookup failures on new airframes.',
+        q: 'IMM-EKF core',
+        a: 'Runs constant-velocity, constant-acceleration and coordinated-turn models at once, estimating which best explains the track and filtering it into a physical state.',
       },
       {
-        q: 'EO/IR + Radar Fusion',
-        a: 'Fuses monocular camera azimuth/elevation with radar range in ENU frame via UKF/IMM filtering to resolve scale ambiguity.',
+        q: 'Longer look, tighter state',
+        a: 'Fusing radar range with camera bearing resolves the scale a single camera cannot, and a longer observation window shrinks the uncertainty on the estimate.',
+      },
+      {
+        q: 'Sensor-agnostic, database-free',
+        a: 'Consumes a generic timestamped track — radar, EO/IR or synthetic — and needs no drone database; a reference envelope only enriches it, so unknown airframes still flow through.',
       },
     ],
-    caveat: {
-      title: '95% Upper Bounds',
-      text: 'Observed speed represents a lower bound. Spec Finder outputs measured limits plus class prior margins for conservative reachability.',
-    },
     tech: ['NumPy', 'SciPy', 'FilterPy UKF/IMM', 'Matplotlib'],
   },
   {
@@ -143,23 +143,23 @@ export const STAGES = [
     id: 'radio',
     stage: 'A',
     name: 'RF spectrum monitoring',
-    kicker: 'Passive RF link classification',
+    kicker: 'One added signal on a confirmed track',
     status: 'mocked',
     statusNote: 'Live toggle in UI; backend requires SDR hardware.',
     body: [
       {
-        q: 'Link Signature Extraction',
-        a: 'Identifies ISM, Non-ISM, Frequency Hopping, or RF Silent profiles to guide soft-kill vs hard-kill escalation.',
+        q: 'Wideband survey',
+        a: 'A 300 MHz–6 GHz sweep baselines normal RF activity and flags deviations: new emitters, unusual patterns, and frequency-hopping behaviour.',
       },
       {
-        q: 'Direction Finding (DF)',
-        a: 'Coherent multi-channel array extracts bearing to associate RF emissions directly with confirmed radar tracks.',
+        q: 'Link classification',
+        a: 'RF behaviour becomes a coarse attribute of the track — ISM, non-ISM, hopping, or RF-silent — without needing to identify an exact drone model from its signal.',
+      },
+      {
+        q: 'Directional cue',
+        a: 'A coherent antenna array estimates the bearing of an emitter, letting RF activity be correlated with a physically detected track.',
       },
     ],
-    correction: {
-      title: 'Architectural Safeguard',
-      text: 'RF is a track attribute, not a gatekeeper. Autonomous and fiber-guided drones emit zero RF signal.',
-    },
     legal:
       'Receive-only monitoring is passive and lawful. Active RF jamming/spoofing is restricted under WPC rules and executed only via authorized effectors.',
     tech: ['KrakenSDR DF Array', 'GNU Radio', 'DroneRF', 'scikit-learn'],

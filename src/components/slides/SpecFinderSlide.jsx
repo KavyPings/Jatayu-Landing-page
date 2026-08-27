@@ -11,7 +11,7 @@ import { DataTable, Figure, LegendKey, Meta } from '../ui/Primitives.jsx';
  */
 
 const W = 520;
-const H = 260;
+const H = 206;
 const PAD = { t: 16, r: 70, b: 30, l: 38 };
 const Y = [13, 50];
 
@@ -48,7 +48,7 @@ export default function SpecFinderSlide({ windowS, onWindowChange }) {
         <Figure
           provisional
           title="Estimated maximum speed against a known ground truth"
-          caption="Ground truth is 30.0 m/s. Radar range at 15 Hz with 5 m noise, camera bearing at 60 Hz with 0.05 degree noise. The shaded band is the 95 percent interval on the fused estimate."
+          caption="Ground truth 30.0 m/s. Fused radar range and camera bearing; the shaded 95% band narrows as the observation window grows."
           table={
             <DataTable
               columns={['Window', 'Fused estimate', '95 pct band', 'Monocular only']}
@@ -145,7 +145,7 @@ export default function SpecFinderSlide({ windowS, onWindowChange }) {
           </svg>
         </Figure>
 
-        <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-6 gap-y-2">
           <LegendKey color={ACCENT}>Radar and camera, fused</LegendKey>
           <LegendKey color={NEUTRAL}>Monocular camera only</LegendKey>
           <LegendKey color="#a9aeb4">Ground truth, 30.0 m/s</LegendKey>
@@ -169,11 +169,36 @@ export default function SpecFinderSlide({ windowS, onWindowChange }) {
           className="mt-2.5 w-full"
         />
 
-        <dl className="mt-3.5">
+        <div className="mt-3.5">
+          <Meta>Motion model · IMM</Meta>
+          <div className="mt-2 space-y-1.5">
+            {[
+              ['Coordinated turn', 0.75],
+              ['Const. acceleration', 0.17],
+              ['Const. velocity', 0.08],
+            ].map(([name, p]) => {
+              const top = p >= 0.5;
+              return (
+                <div key={name}>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="font-mono text-[11px] text-ink-2">{name}</span>
+                    <span className={`tnum font-mono text-[11.5px] font-semibold ${top ? 'text-jetstream' : 'text-ink-3'}`}>{p.toFixed(2)}</span>
+                  </div>
+                  <div className="relative mt-1 h-1.5 w-full bg-onyx/8">
+                    <div className="absolute inset-y-0 left-0" style={{ width: `${p * 100}%`, background: top ? ACCENT : NEUTRAL, opacity: top ? 1 : 0.5 }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <p className="mt-1.5 font-mono text-[10px] leading-snug text-ink-3">Illustrative — best-fit: coordinated turn.</p>
+        </div>
+
+        <Meta className="mt-3.5 block">Estimated envelope → reachability</Meta>
+        <dl className="mt-1.5">
           {[
             ['v_max (upper 95%)', `${env.vUpper.toFixed(1)} m/s`],
             ['R_min (turn radius)', `${env.rMin.toFixed(0)} m`],
-            ['Climb rate max', `${env.climbMax.toFixed(1)} m/s`],
             ['Fused confidence', env.confidence.toFixed(2)],
           ].map(([k, v], i) => (
             <div key={k} className={`flex items-baseline justify-between gap-3 py-1.5 ${i === 0 ? '' : 'border-t border-onyx/15'}`}>
@@ -182,6 +207,10 @@ export default function SpecFinderSlide({ windowS, onWindowChange }) {
             </div>
           ))}
         </dl>
+
+        <p className="mt-2.5 border-t border-onyx/15 pt-2 text-[11px] leading-snug text-ink-3">
+          Not a lookup, not a prediction, not the decision.
+        </p>
       </div>
     </div>
   );

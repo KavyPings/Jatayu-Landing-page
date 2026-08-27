@@ -31,7 +31,7 @@ export default function RadioSlide({ link, onLink, stage }) {
   const yBot = H - PAD.b;
 
   return (
-    <div className="grid gap-9 lg:grid-cols-12 lg:gap-7">
+    <div className="grid gap-6 lg:grid-cols-12 lg:gap-7">
       <div className="lg:col-span-7">
         <Meta>Wideband survey, 300 MHz to 6 GHz</Meta>
 
@@ -87,20 +87,20 @@ export default function RadioSlide({ link, onLink, stage }) {
           ) : null}
         </svg>
 
-        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1.5">
           <span className="inline-flex items-center gap-2">
             <span aria-hidden="true" className="block h-2.5 w-2.5 bg-onyx/25" />
-            <span className="text-[12px] text-ink-2">ISM allocations</span>
+            <span className="text-[12px] text-ink-2">2.4 / 5.8 GHz ISM reference</span>
           </span>
           <span className="inline-flex items-center gap-2">
             <span aria-hidden="true" className="block h-2.5 w-[3px] bg-jetstream" />
-            <span className="text-[12px] text-ink-2">Emitters on the direction-finding bearing</span>
+            <span className="text-[12px] text-ink-2">Emitters on the DF bearing</span>
           </span>
           <span className="font-mono text-[11px] text-ink-3">{link.band}</span>
         </div>
 
-        <div className="mt-4">
-          <Meta>Link class attached to the track</Meta>
+        <div className="mt-2.5">
+          <Meta>Coarse link class attached to the track</Meta>
           <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
             {LINK_CLASSES.map((l) => (
               <button
@@ -119,20 +119,34 @@ export default function RadioSlide({ link, onLink, stage }) {
           </div>
         </div>
 
-        <div className="mt-3 border border-onyx/15 p-2.5">
+        <div className="mt-2.5 border border-onyx/15 p-2.5">
           <p className="text-[12px] font-semibold leading-snug text-onyx">{link.meaning}</p>
-          <p className="mt-1 font-mono text-[11px] font-semibold text-jetstream">
+          <p className="mt-1 text-[11.5px] leading-snug text-ink-2">{link.implication}</p>
+          <p className="mt-1.5 font-mono text-[11px] font-semibold text-jetstream">
             Link risk factor: {link.risk.toFixed(2)}
           </p>
         </div>
       </div>
 
-      <div className="lg:col-span-5">
-        <div className="border-l-2 border-onyx/20 pl-3">
-          <p className="label text-[10px] text-onyx">RF Silent Protocol</p>
-          <p className="mt-1 text-[11.5px] leading-snug text-ink-2">
-            Autonomous flight bypasses RF jamming → triggers kinetic soft/hard-kill tier.
+      <div className="flex flex-col gap-4 lg:col-span-5">
+        <div className="border-l-2 border-jetstream/50 pl-3">
+          <p className="label text-[10px] text-onyx">Evidence channel, not a detection gate</p>
+          <p className="mt-1.5 text-[12.5px] leading-snug text-ink-2">
+            RF does not confirm the drone — physical sensing does. A wideband survey adds context to a track the kinematic and visual pipeline has already confirmed.
           </p>
+        </div>
+
+        <div className="grid gap-1.5">
+          {[
+            ['Non-ISM ≠ drone', 'Airfields are full of legitimate non-ISM emitters.'],
+            ['ISM ≠ drone', 'Commercial Wi-Fi and comms share the same bands.'],
+            ['RF-silent ≠ safe', 'A threat may fly autonomous, with no active link.'],
+          ].map(([head, body]) => (
+            <div key={head} className="border-t border-onyx/15 pt-1.5 first:border-t-0">
+              <p className="font-mono text-[11px] font-semibold text-onyx">{head}</p>
+              <p className="mt-0.5 text-[11.5px] leading-snug text-ink-3">{body}</p>
+            </div>
+          ))}
         </div>
       </div>
     </div>

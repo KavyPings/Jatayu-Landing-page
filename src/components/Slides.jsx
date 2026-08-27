@@ -142,7 +142,7 @@ export function EconomicsSlide() {
     >
       <Figure
         title="Engagement Cost Spectrum (INR Log Scale)"
-        caption="A single misallocated missile pays for the complete Jatayu decision engine multiple times over."
+        caption="One misallocated missile pays for the whole Jatayu engine many times over."
         table={
           <DataTable
             columns={['Option', 'Cost, INR', 'Side']}
@@ -155,17 +155,17 @@ export function EconomicsSlide() {
             const top = c.inr >= 1e8;
             return (
               <div key={c.label} className="contents">
-                <div className="flex flex-col justify-center py-1 sm:items-end sm:pr-6 sm:text-right">
+                <div className="flex flex-col justify-center py-0.5 sm:items-end sm:pr-6 sm:text-right">
                   <span className={`text-[13.5px] leading-snug ${top ? 'text-onyx' : 'text-ink-2'}`}>{c.label}</span>
                   <span className="mt-0.5 font-mono text-[11px] leading-snug text-ink-3">{c.sub}</span>
                 </div>
-                <div className="relative flex items-center py-1">
+                <div className="relative flex items-center py-0.5">
                   <div aria-hidden="true" className="pointer-events-none absolute inset-0">
                     {TICKS.map((t) => (
                       <span key={t} className="absolute inset-y-0 w-px bg-onyx/12" style={{ left: `${pct(t)}%` }} />
                     ))}
                   </div>
-                  <div className="relative h-[18px] w-full">
+                  <div className="relative h-[15px] w-full">
                     <div
                       className="absolute inset-y-0 left-0"
                       style={{ width: `max(${pct(c.inr)}%, 3px)`, background: top ? ACCENT : NEUTRAL, opacity: top ? 1 : 0.7 }}
@@ -185,7 +185,7 @@ export function EconomicsSlide() {
           })}
 
           <div className="hidden sm:block" />
-          <div className="relative mt-1 h-9">
+          <div className="relative h-8">
             <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-onyx/25" />
             {TICKS.map((t, i) => (
               <span
@@ -205,29 +205,29 @@ export function EconomicsSlide() {
         </div>
       </Figure>
 
-      <div className="mt-3 border-t border-onyx/25 pt-2">
-        <div className="grid gap-x-10 gap-y-3 md:grid-cols-3">
+      <div className="mt-2 border-t border-onyx/25 pt-2">
+        <div className="grid gap-x-10 gap-y-2 md:grid-cols-3">
           {TRIAGE.map((t, i) => (
             <div key={t.label}>
               <p className="max-w-[32ch] text-[12.5px] leading-snug text-ink-2">{t.label}</p>
-              <p className={`tnum mt-1.5 font-sans font-bold [text-shadow:none] ${i === 0 ? 'text-ink-3' : 'text-onyx'}`} style={{ fontSize: 'clamp(1.7rem, 3vw, 2.5rem)' }}>
+              <p className={`tnum mt-1 font-sans font-bold [text-shadow:none] ${i === 0 ? 'text-ink-3' : 'text-onyx'}`} style={{ fontSize: 'clamp(1.45rem, 2.3vw, 1.95rem)' }}>
                 {t.crore} Cr
               </p>
             </div>
           ))}
           <div>
             <p className="max-w-[32ch] text-[12.5px] leading-snug text-ink-2">Annual saving from correct triage alone</p>
-            <p className="tnum mt-1.5 font-sans font-bold [text-shadow:none] text-jetstream" style={{ fontSize: 'clamp(1.7rem, 3vw, 2.5rem)' }}>
+            <p className="tnum mt-1 font-sans font-bold [text-shadow:none] text-jetstream" style={{ fontSize: 'clamp(1.45rem, 2.3vw, 1.95rem)' }}>
               {(TRIAGE[0].crore - TRIAGE[1].crore).toFixed(0)} Cr
             </p>
           </div>
         </div>
 
-        <div className="mt-3 grid gap-6 border-t border-onyx/15 pt-3 md:grid-cols-2">
+        <div className="mt-2 grid gap-6 border-t border-onyx/15 pt-2 md:grid-cols-2">
           {LATENCY_CHECK.cases.map((c) => (
             <div key={c.label}>
               <p className="text-[12.5px] leading-snug text-ink-2">{c.label}</p>
-              <p className="tnum mt-1 font-sans font-bold [text-shadow:none] text-onyx" style={{ fontSize: 'clamp(1.4rem, 2.4vw, 2rem)' }}>
+              <p className="tnum mt-1 font-sans font-bold [text-shadow:none] text-onyx" style={{ fontSize: 'clamp(1.2rem, 2vw, 1.6rem)' }}>
                 {c.margin}
               </p>
               <p className="mt-1 max-w-[42ch] text-[12px] leading-relaxed text-ink-3">

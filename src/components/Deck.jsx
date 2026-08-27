@@ -152,9 +152,9 @@ export default function Deck() {
       </SplitSlide>
     ),
     specfinder: (
-      <SplitSlide stage={stage('specfinder')} footer={<StageFooter stage={stage('specfinder')} />}>
+      <SplitSlide fit stage={stage('specfinder')} footer={<StageFooter stage={stage('specfinder')} />}>
         <SpecFinderSlide windowS={windowS} onWindowChange={handleWindow} />
-        <StageProse stage={stage('specfinder')} />
+        <StageProse stage={stage('specfinder')} dense />
       </SplitSlide>
     ),
     reachability: (
@@ -173,15 +173,15 @@ export default function Deck() {
       </SplitSlide>
     ),
     radio: (
-      <SplitSlide stage={stage('radio')} footer={<StageFooter stage={stage('radio')} />}>
+      <SplitSlide fit stage={stage('radio')} footer={<StageFooter stage={stage('radio')} />}>
         <RadioSlide link={link} onLink={setLinkId} stage={stage('radio')} />
-        <StageProse stage={stage('radio')} />
+        <StageProse stage={stage('radio')} dense />
       </SplitSlide>
     ),
     twin: (
-      <SplitSlide stage={stage('twin')} footer={<StageFooter stage={stage('twin')} />}>
+      <SplitSlide fit stage={stage('twin')} footer={<StageFooter stage={stage('twin')} />}>
         <TwinSlide />
-        <StageProse stage={stage('twin')} />
+        <StageProse stage={stage('twin')} dense />
       </SplitSlide>
     ),
     decision: (
