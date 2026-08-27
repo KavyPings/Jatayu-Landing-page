@@ -26,8 +26,23 @@ export function FieldSlide({ children, className = '' }) {
   return <div className={`flex h-full w-full flex-col justify-end pb-20 pt-28 sm:pt-32 overflow-y-auto ${className}`}>{children}</div>;
 }
 
-/** Headline on the field, instrument on a Cloud panel beside it. */
-export function SplitSlide({ stage, kicker, children, footer }) {
+/**
+ * Headline on the field, instrument on a Cloud panel beside it.
+ *
+ * `fit` guards the panel against clipping. The default panel centres its
+ * content and hides the overflow, which reads cleanly only while everything
+ * fits — but the fit depends on the viewport height, and Windows display
+ * scaling makes the effective height smaller than the pixel count suggests, so
+ * a panel that clears at 80% zoom loses its top and bottom edges at 100%. With
+ * `fit`, the panel scrolls its overflow instead of hiding it (auto margins keep
+ * it centred while it fits, without the flex `justify-center` bug that makes the
+ * top unreachable once it doesn't) and reclaims the excess top padding the
+ * default keeps over the top bar. Nothing is ever cut, at any zoom or scale.
+ */
+export function SplitSlide({ stage, kicker, children, footer, fit = false }) {
+  const panelClass = fit
+    ? 'min-h-0 overflow-y-auto flex flex-col px-6 py-6 sm:px-10 sm:pt-16 lg:col-span-8 lg:px-12 lg:pb-4 lg:pt-16'
+    : 'min-h-0 overflow-hidden flex flex-col justify-center px-6 py-6 sm:px-10 sm:pt-24 lg:col-span-8 lg:px-12 lg:pb-12 lg:pt-28';
   return (
     <div className="grid h-full w-full grid-cols-1 items-stretch lg:grid-cols-12">
       <div className="flex min-h-0 flex-col justify-end overflow-y-auto px-6 pb-8 pt-24 sm:px-10 lg:col-span-4 lg:px-[40px]">
@@ -45,8 +60,8 @@ export function SplitSlide({ stage, kicker, children, footer }) {
         {footer ? <div className="rise mt-7">{footer}</div> : null}
       </div>
 
-      <Panel className="min-h-0 overflow-hidden flex flex-col justify-center px-6 py-6 sm:px-10 lg:col-span-8 lg:px-12 lg:pb-12 lg:pt-28 sm:pt-24">
-        <div className="rise mx-auto w-full max-w-[1180px]">{children}</div>
+      <Panel className={panelClass}>
+        <div className={`rise mx-auto w-full max-w-[1180px]${fit ? ' my-auto' : ''}`}>{children}</div>
       </Panel>
     </div>
   );
@@ -117,6 +132,7 @@ export function EconomicsSlide() {
 
   return (
     <SplitSlide
+      fit
       kicker="₹5,000 Soft-Kill vs ₹35 Cr Missile"
       footer={
         <p className="max-w-[34ch] text-[13.5px] font-medium leading-relaxed text-cloud">
@@ -139,11 +155,11 @@ export function EconomicsSlide() {
             const top = c.inr >= 1e8;
             return (
               <div key={c.label} className="contents">
-                <div className="flex flex-col justify-center py-2 sm:items-end sm:pr-6 sm:text-right">
+                <div className="flex flex-col justify-center py-1 sm:items-end sm:pr-6 sm:text-right">
                   <span className={`text-[13.5px] leading-snug ${top ? 'text-onyx' : 'text-ink-2'}`}>{c.label}</span>
                   <span className="mt-0.5 font-mono text-[11px] leading-snug text-ink-3">{c.sub}</span>
                 </div>
-                <div className="relative flex items-center py-2">
+                <div className="relative flex items-center py-1">
                   <div aria-hidden="true" className="pointer-events-none absolute inset-0">
                     {TICKS.map((t) => (
                       <span key={t} className="absolute inset-y-0 w-px bg-onyx/12" style={{ left: `${pct(t)}%` }} />
@@ -189,8 +205,8 @@ export function EconomicsSlide() {
         </div>
       </Figure>
 
-      <div className="mt-6 border-t border-onyx/25 pt-4">
-        <div className="grid gap-x-10 gap-y-4 md:grid-cols-3">
+      <div className="mt-3 border-t border-onyx/25 pt-2">
+        <div className="grid gap-x-10 gap-y-3 md:grid-cols-3">
           {TRIAGE.map((t, i) => (
             <div key={t.label}>
               <p className="max-w-[32ch] text-[12.5px] leading-snug text-ink-2">{t.label}</p>
@@ -207,7 +223,7 @@ export function EconomicsSlide() {
           </div>
         </div>
 
-        <div className="mt-5 grid gap-6 border-t border-onyx/15 pt-4 md:grid-cols-2">
+        <div className="mt-3 grid gap-6 border-t border-onyx/15 pt-3 md:grid-cols-2">
           {LATENCY_CHECK.cases.map((c) => (
             <div key={c.label}>
               <p className="text-[12.5px] leading-snug text-ink-2">{c.label}</p>
@@ -332,20 +348,20 @@ export function StageFooter({ stage }) {
   );
 }
 
-export function StageProse({ stage }) {
+export function StageProse({ stage, dense = false }) {
   return (
     <>
-      <div className="mt-12 grid gap-x-10 gap-y-8 border-t border-onyx/15 pt-8 md:grid-cols-2 xl:grid-cols-3">
+      <div className={`grid gap-x-10 border-t border-onyx/15 md:grid-cols-2 xl:grid-cols-3 ${dense ? 'mt-3 gap-y-3 pt-3' : 'mt-12 gap-y-8 pt-8'}`}>
         {stage.body.map((b) => (
           <div key={b.q}>
             <h4 className="text-[13px] font-semibold tracking-[-0.01em] text-onyx">{b.q}</h4>
-            <p className="mt-2 max-w-[46ch] text-[13.5px] leading-relaxed text-ink-2">{b.a}</p>
+            <p className={`max-w-[46ch] text-[13.5px] leading-relaxed text-ink-2 ${dense ? 'mt-1.5' : 'mt-2'}`}>{b.a}</p>
           </div>
         ))}
       </div>
 
       {stage.caveat || stage.correction || stage.security ? (
-        <div className="mt-9 grid gap-8 md:grid-cols-2">
+        <div className={`grid gap-8 md:grid-cols-2 ${dense ? 'mt-4' : 'mt-9'}`}>
           {stage.correction ? <Admission title={stage.correction.title} text={stage.correction.text} /> : null}
           {stage.caveat ? <Admission title={stage.caveat.title} text={stage.caveat.text} /> : null}
           {stage.security ? <Admission title={stage.security.title} text={stage.security.text} /> : null}
@@ -353,7 +369,7 @@ export function StageProse({ stage }) {
       ) : null}
 
       {stage.tiers ? (
-        <div className="mt-9">
+        <div className={dense ? 'mt-6' : 'mt-9'}>
           <Meta className="text-ink-3">Solver tiers</Meta>
           <div className="mt-3 grid gap-6 md:grid-cols-3">
             {stage.tiers.map((t) => (

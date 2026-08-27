@@ -17,7 +17,7 @@ import { Meta } from '../ui/Primitives.jsx';
  */
 
 const W = 420;
-const H = 262;
+const H = 194;
 
 export default function ReachabilitySlide({ vMax, rMin, horizon, onVMax, onRMin, onHorizon, assets, horizons }) {
   const shown = horizons.filter((h) => h <= horizon);
@@ -41,7 +41,7 @@ export default function ReachabilitySlide({ vMax, rMin, horizon, onVMax, onRMin,
   const nose = project([TRACK.x + Math.cos(TRACK.headingRad) * 320, TRACK.y + Math.sin(TRACK.headingRad) * 320]);
 
   return (
-    <div className="grid gap-9 xl:grid-cols-5 xl:gap-8">
+    <div className="grid gap-4 xl:grid-cols-5 xl:gap-8">
       <div className="xl:col-span-3">
         <svg
           viewBox={`0 0 ${W} ${H}`}
@@ -148,7 +148,7 @@ export default function ReachabilitySlide({ vMax, rMin, horizon, onVMax, onRMin,
           ) : null}
         </svg>
 
-        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
           <span className="inline-flex items-center gap-2">
             <span aria-hidden="true" className="block h-2.5 w-2.5 border border-jetstream bg-jetstream/20" />
             <span className="text-[12px] text-ink-2">Inside the set at t+{horizon}s</span>
@@ -222,7 +222,7 @@ export default function ReachabilitySlide({ vMax, rMin, horizon, onVMax, onRMin,
           </div>
         </div>
 
-        <div className="mt-3.5">
+        <div className="mt-2.5">
           <Meta>Containment result</Meta>
           <ul className="mt-1.5">
             {atRisk.map((a) => (

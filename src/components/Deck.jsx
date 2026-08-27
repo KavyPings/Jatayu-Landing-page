@@ -147,7 +147,7 @@ export default function Deck() {
     title: <TitleSlide onAdvance={() => go(1)} />,
     gap: <GapSlide />,
     detection: (
-      <SplitSlide stage={stage('detection')} footer={<StageFooter stage={stage('detection')} />}>
+      <SplitSlide fit stage={stage('detection')} footer={<StageFooter stage={stage('detection')} />}>
         <DetectionSlide />
       </SplitSlide>
     ),
@@ -158,7 +158,7 @@ export default function Deck() {
       </SplitSlide>
     ),
     reachability: (
-      <SplitSlide stage={stage('reachability')} footer={<StageFooter stage={stage('reachability')} />}>
+      <SplitSlide fit stage={stage('reachability')} footer={<StageFooter stage={stage('reachability')} />}>
         <ReachabilitySlide
           vMax={vMax}
           rMin={rMin}
@@ -169,7 +169,7 @@ export default function Deck() {
           onRMin={(r) => setOverride({ vMax, rMin: r })}
           onHorizon={setHorizon}
         />
-        <StageProse stage={stage('reachability')} />
+        <StageProse stage={stage('reachability')} dense />
       </SplitSlide>
     ),
     radio: (
@@ -185,9 +185,9 @@ export default function Deck() {
       </SplitSlide>
     ),
     decision: (
-      <SplitSlide stage={stage('decision')} footer={<StageFooter stage={stage('decision')} />}>
+      <SplitSlide fit stage={stage('decision')} footer={<StageFooter stage={stage('decision')} />}>
         <DecisionSlide result={result} link={link} atRisk={atRisk} windowS={windowS} />
-        <StageProse stage={stage('decision')} />
+        <StageProse stage={stage('decision')} dense />
       </SplitSlide>
     ),
     economics: <EconomicsSlide />,

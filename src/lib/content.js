@@ -112,47 +112,31 @@ export const STAGES = [
     id: 'reachability',
     stage: 'E',
     name: 'Hamilton-Jacobi reachability',
-    kicker: 'Guaranteed 3D spatial boundaries',
+    kicker: 'Every place the drone can still reach',
     status: 'designed',
     statusNote: 'Closed-form tier runs live on this deck.',
     body: [
       {
-        q: 'Guaranteed Containment',
-        a: 'Computes the complete set of points a drone can physically reach at t + N under maximum turn and climb constraints.',
+        q: 'The set, not a guess',
+        a: 'We do not predict where the drone goes. We bound every place it could reach in the next N seconds, from its measured speed and turn limits.',
       },
       {
-        q: '3D Dubins Vehicle Model',
-        a: 'Models horizontal turn rate limits and vertical climb bounds parameterized directly by Spec Finder estimates.',
+        q: 'Outside means safe',
+        a: 'The set is an outer bound: nothing reachable is missed, so an asset outside it is safe for that horizon. Arrival times fall out of the same sweep.',
       },
       {
-        q: 'Hamilton-Jacobi-Isaacs Solver',
-        a: 'Solves variational inequalities assuming worst-case optimal drone maneuvers against maximum environmental wind.',
+        q: 'Flags are geometry',
+        a: 'An asset is flagged only because it sits inside the set. Move the turn radius and the flags change on their own; nothing is drawn by hand.',
       },
     ],
     correction: {
-      title: 'Theoretical Rigor',
-      text: 'Uses Hamilton-Jacobi level sets (differential game theory), not Jacobian linearizations.',
+      title: 'The name',
+      text: 'This is Hamilton-Jacobi reachability: level sets from game theory, not Jacobian linearization. The two get confused, but they are different methods.',
     },
-    tiers: [
-      {
-        id: 'v0',
-        method: 'Closed-Form Dubins Propagation',
-        compute: '< 5 ms',
-        when: 'Real-time fallback; zero training data required.',
-      },
-      {
-        id: 'v1',
-        method: '4D Grid HJ Level Set',
-        compute: '100–300 ms',
-        when: 'Standard threat solver with wind vector bounds.',
-      },
-      {
-        id: 'v2',
-        method: 'Learned Value Function (PINN)',
-        compute: '< 20 ms',
-        when: 'Ultra-high track density scaling.',
-      },
-    ],
+    caveat: {
+      title: 'What runs here',
+      text: 'The live figure is the closed-form Dubins tier: flat, and exact for that model. The guaranteed 3D set needs a grid solver, still on the roadmap, because a grid costs exponentially more with each added dimension. So the fast tier is what runs today.',
+    },
     tech: ['NumPy', 'SciPy', 'hj_reachability (JAX)', 'Shapely'],
   },
   {
