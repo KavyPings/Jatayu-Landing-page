@@ -148,8 +148,7 @@ export default function Deck() {
     gap: <GapSlide />,
     detection: (
       <SplitSlide stage={stage('detection')} footer={<StageFooter stage={stage('detection')} />}>
-        <DetectionSlide stage={stage('detection')} />
-        <StageProse stage={stage('detection')} />
+        <DetectionSlide />
       </SplitSlide>
     ),
     specfinder: (

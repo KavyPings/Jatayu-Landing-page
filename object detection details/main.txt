@@ -1,0 +1,491 @@
+                                                  Array 22 (2024) 100342
+                                    Contents lists available at ScienceDirect
+
+                                           Array
+
+                           journal homepage: www.elsevier.com/locate/array
+
+Enhancing object detection in low-resolution images via frequency domain
+
+learning
+
+Shuaiqiang Gao a,b, Yunliang Chen b,, Ningning Cui c, Wenjian Qin a,
+
+a Shenzhen Institute of Advanced Technology Chinese Academy of Science, Shenzhen, 518055, China
+b China University of Geosciences, Wuhan, 430078, China
+c Chang'an University, ShaanXi, 710064, China
+
+ARTICLE INFO               ABSTRACT
+
+Keywords:                  To meet the requirements of navigation devices in terms of weight, power consumption, and size, it is
+Object detection           necessary to capture low-resolution images or transmit low-resolution images to a server for object detection.
+Super-resolution           However, due to the lack of details and frequency information, even state-of-the-art detection methods
+Frequency domain learning  face challenges in accurately identifying objects. To tackle this issue, we introduce a novel upsampling
+Knowledge distillation     method termed multi-wave representation upsampling, accompanied by a training strategy aimed at reinstating
+                           high-frequency details and augmenting the precision of object detection. Finally, we conduct empirical
+                           experiments showing that compared to alternative methodologies, our proposed approach yields images
+                           exhibiting minimal disparities in frequency compared to high-resolution counterparts. Additionally, it exhibits
+                           superior performance across objects of varying scales, while simultaneously demonstrating reduced parameter
+                           count and enhanced computational efficiency.
+
+1. Introduction                                                            serves as a cornerstone in bolstering the overall accuracy of object
+                                                                           detection, ensuring that blind navigation devices can operate with
+    In the realm of modern navigation technologies, the demand for         heightened precision even in the face of challenging low-resolution
+efficient and reliable blind navigation devices is ever-increasing [1,2].  scenarios.
+These devices must strike a delicate balance between several crucial
+factors, including weight, power consumption, and size, to ensure their        The major contributions of this work are summarized as follows.
+practicality and usability in real-world scenarios [3]. A fundamental
+component of any effective blind navigation system is its ability to            · Introduction of an MRU method for object detection, capable
+detect and recognize objects in the environment.                                  of representing images using various frequency cosine waves
+                                                                                  and adding high-frequency information during upsampling at
+    Traditionally, object detection [4] relies on high-resolution imagery         arbitrary scales, ultimately enhancing object detection accuracy.
+to accurately identify and localize objects. However, the stringent
+constraints of weight, power, and size [5] inherent to blind navigation         · Proposing a training strategy for low-resolution image object de-
+devices often necessitate the use of low-resolution images for object de-         tection that leverages object detection loss to guide the creation of
+tection tasks. This shift to low-resolution imagery presents a formidable         enhanced images as targets for super-resolution of low-resolution
+challenge: the loss of fine-grained details and frequency information             counterparts, while also improving object detection performance
+can significantly compromise the accuracy of object detection algo-               through frequency-based distillation loss.
+rithms.
+                                                                                · Extensive experimental validation, demonstrating the essential
+    In response to these challenges, we present a innovative solution:            role of high-frequency information in object detection.
+the multi-wave representation upsampling (MRU) method. This method
+represents a pivotal innovation in preserving frequency characteristics        The remainder of this paper is organized as follows: Section 2
+throughout the upsampling process. Complementing this, we introduce        provides an overview of related work in the field, Section 3 outlines
+a meticulously designed training strategy explicitly crafted to minimize   the proposed algorithm in detail, Section 4 presents the experimen-
+the frequency domain disparities between high-resolution and low-          tal results, and Section 5 offers conclusions and avenues for future
+resolution images and their respective features. This strategic approach   research.
+
+   Corresponding authors.
+      E-mail addresses: shuaiqiang@cug.edu.cn (S. Gao), chenyunliang@cug.edu.cn (Y. Chen), cuinn@chd.edu.cn (N. Cui), wj.qin@siat.ac (W. Qin).
+
+https://doi.org/10.1016/j.array.2024.100342
+Received 7 November 2023; Received in revised form 27 February 2024; Accepted 4 March 2024
+Available online 5 March 2024
+2590-0056/© 2024 The Author(s). Published by Elsevier Inc. This is an open access article under the CC BY-NC-ND license (http://creativecommons.org/licenses/by-
+nc-nd/4.0/).
+S. Gao et al.                                                                                                                                                           Array 22 (2024) 100342
+
+2. Related work                                                                   is on training a teacher model with the specific task of incorporating
+                                                                                  frequency information into high-resolution images. To achieve this,
+2.1. Object detection for low-resolution images                                   we introduce our super-resolution network structure, comprising a
+                                                                                  feature extraction network responsible for converting the image into its
+    Several image-level [6-10], target-level [11], and feature-level [12,         frequency, amplitude, and phase components. Additionally, it incorpo-
+13] super-resolution methods have been used for low-resolution image              rates a Multi-Layer Perceptron (MLP) responsible for predicting pixel
+object detection [14]. The main idea is to construct two object detection         values.
+networks for high- and low-resolution inputs and rely on the image
+or feature information from the high-resolution detection network to                  In the second stage, we leverage the frequency-enhanced images
+add image loss, feature loss or region of interest (ROI) loss to the              and utilize the detection module features generated by the teacher
+low-resolution detection network, thus forming a multi-task network.              model to facilitate the training of a low-resolution student model. we
+                                                                                  employ the frequency domain knowledge distillation method to guide
+    However, these methods did not consider the frequency differences             the generation of feature maps for the student model.
+in information between the two networks. Additionally, a drawback
+of the aforementioned methods for object detection networks with                  3.1. Representation of features by multiple waves
+variable input sizes is that a fixed upscaling factor is used. In this paper,
+we use a super-resolution method called local implicit image function                 The Local Implicit Image Function (LIIF) model employs an encoder
+(LIIF) [15] with an arbitrary upscaling factor to represent image blocks
+in the frequency domain for better feature representation.                        denoted as  to process the input image I  RH×W×3. This process
+                                                                                  yields the image feature Z  RH×W×C, which can be expressed as
+2.2. Frequency domain learning                                                    follows:
+                                                                                  Z =  (I) , (1)
+    Several neural networks have harnessed the potential of frequency-
+based learning methods, explicitly or implicitly transitioning informa-           where  represents the encoder 's parameter.
+tion from the time domain to the frequency domain [16-19].
+                                                                                  LIIF can represent any resolution of an image by modeling image
+    For instance, Fourier spatial supervised loss was employed to en-
+hance the recovery of lost high-frequency content from ground truth               blocks as functions (, )    , where the MLP parameter-
+images [20]. In a similar vein, frequency domain learning (FDL) was               ized function  is defined with trainable weight .  and  repre-
+introduced in the context of hyperspectral image reconstruction to                sent the continuous image domain and predictive space, respectively.
+mitigate frequency domain discrepancies and achieve substantial im-
+provements [21].                                                                  In practical applications, LIIF concatenates the feature vectors and
+
+    Furthermore, a unique perspective was introduced by considering               two-dimensional relative coordinates to serve as the input for the MLP.
+``An image patch is a wave'', where each token is treated as a wave
+function with amplitude and phase [19]. This innovative approach                  To ensure a smooth output image, LIIF weights the prediction
+opens new avenues for the exploration of frequency-based concepts in
+the field of computer vision.                                                     of the four closest feature vectors using bilinear interpolation. Given
+
+    These contributions underscore the significance and versatility of            that regions corresponding to adjacent feature vectors exhibit only
+frequency-based learning methods across diverse applications, affirm-
+ing their potential in advancing the field of computer vision and image           slight differences, we consider the information to be redundant, and,
+processing.
+                                                                                  to reduce computational overhead, therefore utilize just one feature
+2.3. Knowledge distillation
+                                                                                  vector.
+    Knowledge distillation models [22] were employed to bridge the
+gap between high- and low-resolution image features in the early                  We can observe that the encoder's role involves converting an
+days of low-resolution object detection. Spatially aligned feature maps
+between models of different input resolutions were introduced by                  image block into a one-dimensional vector, essentially transforming
+shifting feature pyramid positions, and aligned multi-scale training
+was employed to train multi-scale teachers and feature fusion tech-               a two-dimensional signal into a one-dimensional form. Furthermore,
+niques to better instruct students [23]. It was noted that the spectral
+differences between face images in video and compressed video are pri-            according to the trigonometric Fourier series, a one-dimensional peri-
+marily concentrated in the high-frequency components. To effectively
+extract high-frequency information from the teacher, a frequency atten-           odic signal can be expressed as a combination of multiple cosine waves
+tion distillation method was applied to enable students to reduce the
+differences between high-resolution and low-resolution features [24].             determined by their amplitude, frequency, and phase:
+                                                                                           [
+    These knowledge distillation techniques have played a pivotal role                                    ( )]
+in narrowing the gap between high-resolution and low-resolution image              () = a0 + an cos n1 + bn sin n1
+features in low-resolution object detection, facilitating enhanced object
+recognition in challenging scenarios.                                                      n=1
+
+3. Methodology                                                                              +   (  )                                    (2)
+
+    The schematic of our proposed network framework is depicted in                = c0 + cn cos n1 + n .
+Fig. 1, which consists of two primary stages. In the first stage, our focus
+                                                                                           n=1
+
+                                                                                      We utilized a method similar to that introduced in [25], employing
+                                                                                  three separate estimators (i.e., three convolutional layers) to trans-
+                                                                                  form the feature vector  into the amplitude vector , phase vector
+                                                                                   , and frequency vector  . These vectors collectively represent an
+                                                                                  image block as a combination of multiple waves, essentially forming
+                                                                                  a one-dimensional continuous signal. Our goal now is to recover the
+                                                                                  RGB values at a specific location from this continuous signal. To
+                                                                                  accomplish this, we first utilize a multilayer perceptron to convert
+                                                                                  the two-dimensional relative coordinates of this location into one-
+                                                                                  dimensional coordinates. Subsequently, we extract the signal values
+                                                                                  from this group of waves using the one-dimensional coordinates. Fi-
+                                                                                  nally, we employ another multilayer perceptron to combine these signal
+                                                                                  values and obtain the RGB values at the desired location. This innova-
+                                                                                  tive upsampling technique is referred to as Multi-Wave Representation
+                                                                                  Upsampling (MRU). Fig. 2 is a schematic diagram of the above process.
+
+                                                                                      Moreover, in order to accelerate the convergence speed of the net-
+                                                                                  work and improve the training efficiency of the model, skip connections
+                                                                                  were employed. Mathematically, this process is represented as:
+
+                                                                                  I () = (A cos((F + P))) + I () .                      (3)
+
+                                                                               2
+S. Gao et al.                                                                Array 22 (2024) 100342
+
+Fig. 1. Our frame diagram. The framework consists of a teacher model and a student model, where the teacher and student models have the same network structure, and they both
+consist of a super-resolution module followed by a object detection module, where the super-resolution module is divided into an encoder module and an upsampling module. The
+spectral difference between the original image and the enhanced image, which is guided by detection, was analyzed by obtaining their respective one-dimensional spectra. Figure
+(a) represents the original image, while figure (b) displays the enhanced image generated by a super-resolution network. Figures (c) and (f) show the normalized discrete Fourier
+transform spectra of the original and generated images, respectively. To illustrate the difference between the two spectra more clearly, we calculated the difference spectrum (d)
+as the subtraction of the original image's spectrum (c) from the generated image's spectrum (f). Moreover, we generated a one-dimensional magnitude spectrum (e) by summing
+the magnitudes corresponding to the same-size frequencies to visually represent the difference. The results showed significant differences in various frequency components of the
+image.
+
+    The super-resolution network, denoted as , consists of an encoder
+and an upsampling module. The output image generated from the input
+image can be expressed as:
+I =  (I)  RH×W×3, (4)
+
+where  is the upsampling factor.
+
+3.2. Frequency domain learning
+
+The two-dimensional image can be regarded as a signal, where the
+
+amplitude corresponds to the pixel's gray level (or RGB components
+
+for color images), and the frequency characterizes the variation in the
+
+pixel's gray level across the image. Low frequency indicates a gradual
+
+change in color, capturing most of the image's information, including
+
+its general outline. Conversely, high frequency identifies regions with
+
+rapidly changing grayscale values, signifying edges, textures, and finer
+details within the image. To transform an image   RH×W into its
+frequency representation, we employ the discrete Fourier transform:
+
+               1 H-1 W-1          (          )
+                                  -2  h + w
+ {Y}, =                    Yh,w      HW
+
+               HW h=0 w=0                       (5)
+
+=  + .
+
+    We can then use Eq. (6) to calculate the amplitude |,| and phase         Fig. 2. Representation of features by multiple waves. The feature vector is derived from
+, of all frequency components.                                               the image block, while the RGB value is acquired using the coordinate  and this feature
+|,| = 2 + 2, , = arctan   (6)                                                vector. This process, in which  represents a one-dimensional coordinate obtained by
+                                                                             inputting two-dimensional relative coordinates into an MLP, can be described using
+                                                                             Eq. (3).
+
+    The amplitude loss  , |  | and phase loss  ,  between two
+images of the same size  and  can be calculated using the L1-norm.
+
+                                                                          3
+S. Gao et al.                                                                                                                                                       Array 22 (2024) 100342
+
+The total frequency loss  is the sum of the amplitude and phase               4. Experiments
+losses, as defined in Eqs. (7) to (9).
+                                                                              4.1. Dataset and evaluation indicators
+,||(, ) = 2 | {},| - | {},|1 (7)  2-1 -1
+                   =0 =0                                                          In our experiments, we made use of the widely recognized COCO
+                                                                              (Common Objects in Context) dataset [27]. More precisely, we em-
+,(, ) = 2  {}, -  {},1 (8)  2-1 -1                                            ployed approximately 115,000 images for the training phase and re-
+                  =0 =0                                                       served 5000 images for validation to report our evaluation results.
+
+ = ,|| + ,                                                (9)                     Beyond the standard AP (Average Precision) metric, the COCO
+                                                                              dataset offers a range of AP variations, each calculated based on dif-
+3.3. Knowledge distillation                                                   ferent intersection over union (IoU) thresholds or object scales. These
+                                                                              variations include:
+Teacher. Fig. 1 visually illustrates a significant distinction between
+the original image and the enhanced image generated by the super-                  ·  : AP at IoU = 0.50 : 0.05 : 0.95.
+resolution module. The original image exhibits a higher concentration              · 50: AP at IoU = 0.50.
+of energy at lower frequencies, whereas the enhanced image displays                · 75: AP at IoU = 0.75.
+a more pronounced energy distribution at higher frequencies. This ob-              ·  : AP for small objects (area < 322 pixels).
+servation underscores the importance of high-frequency information for             ·  : AP for medium-sized objects (322 pixels < area < 962
+object detection tasks. In the case of low-resolution images, the absence
+of this valuable high-frequency information hinders their performance                pixels).
+in object detection.                                                               · : AP for large objects (area > 962 pixels).
+
+    Furthermore, our foundational detector in this context is Faster          4.2. Implementation details
+R-CNN. As a result, the loss of the teacher model encompasses the sum-
+mation of several components, including RPN's [26] classification and             For object detection, we employed the mmdetection toolbox [28].
+location losses (_ and _), roi classification loss (_), and                   Our detector network utilized ResNet50 as the backbone and under-
+roi bounding box regression loss (_). We represent this aggregated            went optimization using a random stochastic gradient descent (SGD)
+loss as follows:                                                              algorithm.
+
+ = _ + _ + _ + _ ,                                        (10)                    During the optimization process, we initialized with a learning rate
+                                                                              of 0.01 and a momentum of 0.9. The learning rate decayed to 1/10 of
+and then  denotes the teacher model's loss.                                   its original value after 20,000 and 30,000 iterations. We conducted a
+                                                                              total of 40,000 iterations with a batch size of 16.
+ = .                                                      (11)
+                                                                                  The settings for high-resolution and low-resolution were specified
+Student. Among the various losses incurred by the student model, the          as 256 × 256 and 64 × 64, respectively. The low-resolution images
+most prominent one pertains to the final task and is mathematically           were derived through bicubic interpolation from the corresponding
+expressed as follows:                                                         high-resolution images.
+
+ = _ + _ + _ + _ .                                        (12)                    We empirically selected the weights  and , which represent the
+                                                                              losses of intermediate tasks, to balance the relationship between the
+    In this paper, we propose a method to improve super-resolution            final task and intermediate tasks. Generally, assigning smaller weights
+                                                                              to intermediate tasks tends to have a positive impact on the final task.
+using high-frequency images guided by detection loss. Specifically, we        Throughout all experiments, we consistently set the values of  and 
+enhance high-resolution images with a super-resolution module  in             to 0.1.
+the teacher model, resulting in :
+                                                                                  Training settings for both the teacher and student models were
+  =  ( ).                                                 (13)                identical, except that the student model's weights were initialized with
+                                                                              those trained by the teacher model.
+    We then use the frequency domain loss of Fourier transform as the
+loss function, which is defined as:                                               Our experiments were conducted on an NVIDIA RTX A6000 GPU,
+                                                                              providing the necessary computational power for model training.
+ =  ( ( ),  ( )),                                         (14)
+                                                                              4.3. Main results
+where  is the super-resolution module in the student model.
+    In addition, we utilize knowledge distillation at the feature level           We conducted a series of experiments encompassing one-stage
+                                                                              detectors, two-stage detectors, and detectors integrated with super-
+to better transfer the teacher's knowledge to the student model. We           resolution techniques. The primary outcomes of these experiments are
+achieve this by minimizing the loss of the feature map 2, 3, 4, 5             presented in Table 1.
+output of the backbone network of the object detector, which is defined
+as:                                                                               Our findings reveal that traditional detectors operating without
+                                                                              super-resolution methods when fed with low-resolution inputs tend
+         5                                                (15)                to exhibit lower accuracy, particularly in scenarios involving small
+ =  ( ,  ),                                                                   objects, where accuracy approaches zero. Comparatively, the two-stage
+                                                                              object detection algorithm outperformed its one-stage counterpart.
+             =2                                                               Notably, we observed that TDSR [6] and FDSR [12], both methods
+                                                                              combining super-resolution and detection, employed the same super-
+where  and  are the teacher and student model backbone output                 resolution technique, dbpn. However, TDSR employed detection loss,
+features, respectively.                                                       whereas FDSR used detector feature loss. This observation supports
+                                                                              our earlier hypothesis that the direct utilization of detection loss has a
+    Therefore, the final loss function of the student model is a weighted     positive influence on the final detection task. Remarkably, our proposed
+sum of the above three losses:                                                approach yielded the most impressive results, significantly enhancing
+                                                                              object accuracy across various scales. Further discussions regarding
+ =  +  + ,                                                (16)                object sizes will be provided later.
+
+where  and  are hyperparameters that require adjustment.
+
+                                                                           4
+S. Gao et al.                                                                                                                           Array 22 (2024) 100342
+
+Fig. 3. Images generated by different methods and corresponding amplitude spectrum display. The number below the image is the average frequency loss calculated by Eq. (9)
+of images generated by different methods and high-resolution images in the whole validation set.
+
+4.4. Ablation experiment                                                       Table 1
+                                                                               The comparison of the detection performance (AP) between our proposed method and
+    In our ablation experiments, we systematically evaluated the indi-         other methods on the COCO minival subset. The input images for all methods had a
+vidual contributions of key components within our approach, specifi-           resolution of 64 × 64, and super-resolution was used with a factor of 4. To ensure fair
+cally focusing on the impact of the upsampling method, pre-training of         comparison experiments, detectors that used super-resolution techniques uniformly will
+the detector, and the incorporation of frequency domain loss functions.        be replaced with Faster-RCNN.
+The experimental findings are summarized in Table 2.
+                                                                               Type              Method                                50 75   
+    In the first row of the table, we observed that directly fine-tuning
+the detector on low-resolution images without pre-training on high-            Two stage         Faster R-CNN [26] 8.2 1.5 7.8 0.0 3.4 19.7
+resolution counterparts yielded subpar results, likely attributable to the                       Dynamic R-CNN [29] 8.0 15.3 7.4 0.0 4.3 18.1
+substantial difference in input size. However, with the application of
+our upsampling method, which increases the input size from 64 × 64             One stage         FCOS [30]                            5.9 11.6 5.4 0.1 2.1 13.2
+to 256 × 256, we achieved a significant enhancement in detection                                 RetinaNet [31]                       4.1 7.6 3.8 0.1 0.4 8.5
+performance. This transformation led to an increase in COCO AP from
+8.3% to 20.5%, marking a notable improvement of 12.2%.                         Super resolution  TDSR [6]                             16.7 30 16.5 3.0    15.7  31.1
+                                                                                                 FDSR [12]                            14 23.2 14.4 1.2    11.6  31.6
+    Furthermore, our experimentation revealed that leveraging both                               EESRGAN [7]                          13.3 24.8 12.7 1.8  12.3  24.7
+the images and the frequency domain loss of feature maps extracted                               Ours                                 21.3 35.4 21.9 3.8  20.8  40.3
+after detector feature extraction resulted in further performance gains,
+achieving an AP of 21.3% (an additional 0.8% increase). These ablation         Table 2
+experiments underscore the effectiveness of each component within our          Ablation experiment. The dimensions of the input for all experiments are 64 × 64. The
+approach, emphasizing the critical roles of an appropriate upsampling          upsampling factor for the MRU is set to 4. The term ``detector pretrain'' refers to the
+module and a well-tailored training strategy in enhancing detection            process of initializing the detector's weights with those obtained from training on the
+accuracy.                                                                      original resolution. The spectral losses utilized in the experiments are  and .
+
+                                                                               Detector   Backbone       MRU Detector pretrain Spectrum loss COCO AP
+
+                                                                                                                                                          8.3
+                                                                               Faster-RCNN ResNet50 [32] 
+                                                                                                                                                          16.6
+                                                                                                                          
+                                                                                                                                                          20.5
+
+                                                                                                                                                          21.3
+
+4.5. Spectral difference                                                       Table 3
+                                                                               Comparison of floating-point operations, parameters, and frame rates across various
+    Fig. 3 provides a visual representation of the effectiveness of our        methods. Our method achieves the best accuracy and the fastest speed using less
+proposed method. This comparison between our approach and bicubic              computing time and number of parameters. All experiments were conducted on the
+interpolation clearly demonstrates our method's superior performance,          NVIDIA RTX A6000 platform.
+characterized by higher amplitude in high-frequency regions and lower
+amplitude in low-frequency areas. Furthermore, it is important to note         Method            AP              GFLOPs               Params(M)                 FPS
+that all methods contribute to the incorporation of high-frequency
+information.                                                                   TDSR              16.7            75.34                52.18                     27.8
+                                                                               FDSR              14.0            75.34                52.18                     29.5
+    To quantify the differences in frequency between the images gener-         EESRGAN           13.3            145.11               80.74                     7.0
+ated by different methods and the high-resolution images, we employed          Ours              21.3            46.48                43.62                     36.5
+Eq. (9) to compute the frequency loss of these generated images com-
+pared to the high-resolution images. The average frequency loss of each        4.6. Performance demonstration
+method across the entire validation set is presented at the bottom of
+Fig. 3.                                                                            Table 3 provides an overview of the floating-point operations
+                                                                               (FLOPs), number of parameters, and frame rates for several methods.
+    What is surprising is that, despite the absence of frequency loss          An interesting observation from the table is that TDSR and FDSR share
+in other methods, they exhibit a clear negative correlation between            the same upsampling method, resulting in similar metrics across vari-
+accuracy and average frequency loss. This unexpected phenomenon                ous dimensions except for accuracy. TDSR achieves a higher accuracy,
+highlights that a smaller frequency loss corresponds to higher accuracy,       likely due to its training approach, where it directly optimizes the entire
+underscoring the remarkable and positive impact of our frequency loss          network using object detection loss.
+component on object detection.
+                                                                                   On the other hand, EESRGAN employs a larger upsampler but
+                                                                               achieves a lower accuracy. This discrepancy could be attributed to
+
+                                                                            5
+S. Gao et al.                                                                                                                       Array 22 (2024) 100342
+
+                                                                                           Declaration of competing interest
+
+                                                                                               The authors declare that they have no known competing finan-
+                                                                                           cial interests or personal relationships that could have appeared to
+                                                                                           influence the work reported in this paper.
+
+                                                                                           Data availability
+
+                                                                                           Data will be made available on request.
+
+                                                                                           Acknowledgments
+
+                                                                                               This work was supported by the Ministry of Science and Technol-
+                                                                                           ogy's key research and development program, China (No. 2020YFC200
+                                                                                           3800).
+
+Fig. 4. Accuracy of different methods on objects of varying sizes. The horizontal axis     References
+represents the area of the objects.
+                                                                                             [1] Kuriakose B, Shrestha R, Sandnes FE. Tools and technologies for blind and
+differences in the training objectives. TDSR optimizes the network                                  visually impaired navigation support: a review. IETE Tech Rev 2022;39(1):3-18.
+solely for object detection, while EESRGAN introduces additional com-
+ponents, such as adversarial losses, that may not directly align with the                    [2] Fei Z, Yang E, Hu H, Zhou H. Review of machine vision-based electronic travel
+final task.                                                                                         aids. In: 2017 23rd international conference on automation and computing. ICAC,
+                                                                                                    IEEE; 2017, p. 1-7.
+    These insights shed light on the importance of training targets
+and strategies when designing effective object detection models with                         [3] Khan I, Khusro S, Ullah I. Technology-assisted white cane: evaluation and future
+super-resolution components.                                                                        directions. PeerJ 2018;6:e6058.
+
+4.7. Object size analysis                                                                    [4] Chen W, Li Y, Tian Z, Zhang F. 2D and 3D object detection algorithms from
+                                                                                                    images: A survey. Array 2023;100305.
+    In the context of object size analysis, Fig. 4 illustrates the accuracy
+of various methods when confronted with objects of different sizes. The                      [5] Messaoudi MD, Menelas B-AJ, Mcheick H. Review of navigation assistive tools
+figure reveals a consistent trend across all methods: as the size of the                            and technologies for the visually impaired. Sensors 2022;22(20):7888.
+object increases, the accuracy of detection improves correspondingly.
+                                                                                             [6] Haris M, Shakhnarovich G, Ukita N. Task-driven super resolution: Object
+    However, the noteworthy observation lies in the small variance in                               detection in low-resolution images. In: Neural information processing: 28th
+accuracy among different methods when dealing with smaller-sized                                    international conference, ICONIP 2021, sanur, bali, Indonesia, December 8-12,
+objects on the left side of the graph. This observation underscores the                             2021, proceedings, part v 28. Springer; 2021, p. 387-95.
+persistent challenge associated with detecting small objects, a problem
+that remains a complex task to address effectively.                                          [7] Rabbi J, Ray N, Schubert M, Chowdhury S, Chao D. Small-object detection in
+                                                                                                    remote sensing images with end-to-end edge-enhanced GAN and object detector
+5. Conclusion                                                                                       network. Remote Sens 2020;12(9):1432.
+
+    In this paper, we introduced an object detection framework tai-                          [8] Talebi H, Milanfar P. Learning to resize images for computer vision tasks. In:
+lored for low-resolution scenarios. The framework incorporates an                                   Proceedings of the IEEE/CVF international conference on computer vision. 2021,
+adaptable magnification super-resolution module employing frequency                                 p. 497-506.
+decomposition. The resultant enhanced images, guided by the detection
+loss module, effectively support the training of the student model.                          [9] Yang J, Fu K, Wu Y, Diao W, Dai W, Sun X. Mutual-feed learning for super-
+Additionally, our approach leverages frequency domain loss functions                                resolution and object detection in degraded aerial imagery. IEEE Trans Geosci
+applied to both image and feature planes, enhancing low-resolution                                  Remote Sens 2022;60:1-16.
+object detection performance.
+                                                                                           [10] Zhao X, Li W, Zhang Y, Feng Z. Residual super-resolution single shot network
+    Nevertheless, our method faces challenges when dealing with small                               for low-resolution object detection. IEEE Access 2018;6:47780-93.
+objects. Utilizing specialized detectors designed specifically for small
+objects holds promise for improving their detection accuracy. While the                    [11] Bai Y, Zhang Y, Ding M, Ghanem B. Sod-mtgan: Small object detection via multi-
+diffusion model [33] demonstrated favorable detection results in our                                task generative adversarial network. In: Proceedings of the European conference
+experiments, it comes with substantial resource consumption. There-                                 on computer vision. ECCV, 2018, p. 206-21.
+fore, exploring the development of a lightweight and efficient genera-
+tive model remains a viable avenue for future improvements.                                [12] Wang B, Lu T, Zhang Y. Feature-driven super-resolution for object detection.
+                                                                                                    In: 2020 5th international conference on control, robotics and cybernetics. CRC,
+CRediT authorship contribution statement                                                            IEEE; 2020, p. 211-5.
+
+    Shuaiqiang Gao: Conceptualization, Data curation, Investigation,                       [13] Noh J, Bae W, Lee W, Seo J, Kim G. Better to follow, follow to be better:
+Methodology, Software, Validation, Visualization, Writing - original                                Towards precise supervision of feature super-resolution for small object detection.
+draft. Yunliang Chen: Resources, Supervision. Ningning Cui: Investi-                                In: Proceedings of the IEEE/CVF international conference on computer vision.
+gation, Resources, Writing - review & editing. Wenjian Qin: Conceptu-                               2019, p. 9725-34.
+alization, Funding acquisition, Resources, Supervision, Writing - review
+& editing.                                                                                 [14] Jing R, Zhang W, Liu Y, Li W, Li Y, Liu C. An effective method for small object
+                                                                                                    detection in low-resolution images. Eng Appl Artif Intell 2024;127:107206.
+
+                                                                                           [15] Chen Y, Liu S, Wang X. Learning continuous image representation with local
+                                                                                                    implicit image function. In: Proceedings of the IEEE/CVF conference on computer
+                                                                                                    vision and pattern recognition. 2021, p. 8628-38.
+
+                                                                                           [16] Jiang L, Dai B, Wu W, Loy CC. Focal frequency loss for image reconstruction and
+                                                                                                    synthesis. In: Proceedings of the IEEE/CVF international conference on computer
+                                                                                                    vision. 2021, p. 13919-29.
+
+                                                                                           [17] Qin Z, Zhang P, Wu F, Li X. Fcanet: Frequency channel attention networks. In:
+                                                                                                    Proceedings of the IEEE/CVF international conference on computer vision. 2021,
+                                                                                                    p. 783-92.
+
+                                                                                           [18] Tancik M, Srinivasan P, Mildenhall B, Fridovich-Keil S, Raghavan N, Singhal U,
+                                                                                                    Ramamoorthi R, Barron J, Ng R. Fourier features let networks learn high
+                                                                                                    frequency functions in low dimensional domains. Adv Neural Inf Process Syst
+                                                                                                    2020;33:7537-47.
+
+                                                                                           [19] Tang Y, Han K, Guo J, Xu C, Li Y, Xu C, Wang Y. An image patch is a wave:
+                                                                                                    Phase-aware vision mlp. In: Proceedings of the IEEE/CVF conference on computer
+                                                                                                    vision and pattern recognition. 2022, p. 10935-44.
+
+                                                                                           [20] Fuoli D, Van Gool L, Timofte R. Fourier space losses for efficient perceptual
+                                                                                                    image super-resolution. In: Proceedings of the IEEE/CVF international conference
+                                                                                                    on computer vision. 2021, p. 2360-9.
+
+                                                                                        6
+S. Gao et al.                                                                                                                                                                      Array 22 (2024) 100342
+
+[21] Hu X, Cai Y, Lin J, Wang H, Yuan X, Zhang Y, Timofte R, Van Gool L. Hdnet:              [28] Chen K, Wang J, Pang J, Cao Y, Xiong Y, Li X, Sun S, Feng W, Liu Z, Xu J, et
+         High-resolution dual-domain learning for spectral compressive imaging. 2022, p.             al. MMDetection: Open mmlab detection toolbox and benchmark. 2019, arXiv
+         17542-51.                                                                                   preprint arXiv:1906.07155.
+
+[22] Hinton G, Vinyals O, Dean J. Distilling the knowledge in a neural network. 2015,        [29] Zhang H, Chang H, Ma B, Wang N, Chen X. Dynamic R-CNN: Towards high
+         arXiv preprint arXiv:1503.02531.                                                            quality object detection via dynamic training. In: Computer vision-ECCV 2020:
+                                                                                                     16th European conference, glasgow, UK, August 23-28, 2020, proceedings, part
+[23] Qi L, Kuen J, Gu J, Lin Z, Wang Y, Chen Y, Li Y, Jia J. Multi-scale aligned                     XV 16. Springer; 2020, p. 260-75.
+         distillation for low-resolution detection. 2021, p. 14443-53.
+                                                                                             [30] Tian Z, Shen C, Chen H, He T. Fcos: Fully convolutional one-stage object
+[24] Woo S, et al. ADD: Frequency attention and multi-view based knowledge                           detection. In: Proceedings of the IEEE/CVF international conference on computer
+         distillation to detect low-quality compressed deepfake images. In: Proceedings              vision. 2019, p. 9627-36.
+         of the AAAI conference on artificial intelligence. vol. 36, 2022, p. 122-30.
+                                                                                             [31] Lin T-Y, Goyal P, Girshick R, He K, Dollár P. Focal loss for dense object detection.
+[25] Lee J, Jin KH. Local texture estimator for implicit representation function.                    In: Proceedings of the IEEE international conference on computer vision. 2017,
+         In: Proceedings of the IEEE/CVF conference on computer vision and pattern                   p. 2980-8.
+         recognition. 2022, p. 1929-38.
+                                                                                             [32] He K, Zhang X, Ren S, Sun J. Deep residual learning for image recognition. In:
+[26] Ren S, He K, Girshick R, Sun J. Faster r-cnn: Towards real-time object detection                Proceedings of the IEEE conference on computer vision and pattern recognition.
+         with region proposal networks. Adv Neural Inf Process Syst 2015;28.                         2016, p. 770-8.
+
+[27] Lin T-Y, Maire M, Belongie S, Hays J, Perona P, Ramanan D, Dollár P,                    [33] Li H, Yang Y, Chang M, Chen S, Feng H, Xu Z, Li Q, Chen Y. Srdiff: Single
+         Zitnick CL. Microsoft coco: Common objects in context. In: Computer vision-                 image super-resolution with diffusion probabilistic models. Neurocomputing
+         ECCV 2014: 13th European conference, zurich, Switzerland, September 6-12,                   2022;479:47-59.
+         2014, proceedings, part v 13. Springer; 2014, p. 740-55.
+
+                                                                                          7
+

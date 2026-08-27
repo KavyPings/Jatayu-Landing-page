@@ -66,34 +66,24 @@ export const STAGES = [
     id: 'detection',
     stage: 'C',
     name: 'Object detection',
-    kicker: 'Airframe family classification',
+    kicker: 'Frequency-domain super-resolution + teacher→student distillation',
     status: 'working',
-    statusNote: 'Live inference on high-res camera crops.',
+    statusNote: 'Trained end-to-end on Pascal VOC 2007. Student matches teacher accuracy from 16× fewer input pixels.',
     body: [
       {
-        q: 'SAHI Tiled Inference',
-        a: 'Preserves P2 features and native pixel scale for small distant targets without downsampling whole frames.',
+        q: 'Frequency-domain SR (MRU)',
+        a: 'A conv encoder predicts amplitude, frequency and phase maps; their cosine-wave sum reconstructs high-frequency detail no bicubic upsample can recover.',
       },
       {
-        q: 'Radar Slew-to-Cue',
-        a: 'Radar provides initial 3D bearing cue; visual detector runs high-res inference on localized crops.',
+        q: 'Teacher → student distillation',
+        a: 'Student detector weights are initialized from the frozen HR teacher, then trained with a frequency-domain loss distilled from teacher backbone/FPN features.',
       },
     ],
     caveat: {
-      title: 'Resolution Limit',
-      text: 'Super-resolution aids detector recall but cannot create missing optics data. 30x–60x optical turrets supply true physical resolution.',
+      title: 'Not a held-out benchmark',
+      text: 'mAP is evaluated on the VOC2007 trainval split, not a held-out test split — an internal teacher/student consistency check, not a paper-comparable number.',
     },
-    families: [
-      'quad_small',
-      'quad_large',
-      'hexa',
-      'octo',
-      'fixed_wing_small',
-      'fixed_wing_large',
-      'vtol_hybrid',
-      'unknown',
-    ],
-    tech: ['YOLOv11', 'PyTorch', 'SAHI', 'Real-ESRGAN', 'OpenCV'],
+    tech: ['PyTorch', 'torchvision Faster R-CNN', 'ResNet-18 + FPN', 'DFT frequency loss', 'Teacher→Student KD'],
   },
   {
     id: 'specfinder',
@@ -375,26 +365,59 @@ export const PROOF = {
 export const FRAMING =
   'Detection is commoditized. Jatayu focuses engineering on the decision layer — where incidents fail and cost escalates.';
 
+/**
+ * Frequency-domain low-resolution object detector. From-scratch re-implementation
+ * of the paper cited below, condensed for the deck: see
+ * `object detection details/object detection details.md` (write-up) and
+ * `main.pdf` (source paper) for the full material this is drawn from.
+ */
+export const DETECTION = {
+  paper: {
+    title: 'Enhancing object detection in low-resolution images via frequency domain learning',
+    authors: 'Gao, S., Chen, Y., Cui, N., & Qin, W.',
+    venue: 'Array, 22, 100342 (Elsevier, 2024)',
+    doi: '10.1016/j.array.2024.100342',
+    quote:
+      'Due to the lack of details and frequency information, even state-of-the-art detection methods face challenges in accurately identifying objects.',
+  },
+  dataset: { name: 'Pascal VOC 2007', images: 5011, classes: 20, split: 'trainval' },
+  example: { sample: 'voc_0626', class: 'bird', confidence: 1.0 },
+  paths: [
+    {
+      id: 'teacher',
+      label: 'Teacher',
+      icon: 'teacher',
+      input: '256×256 HR',
+      sr: '1× enhance',
+      note: 'Detail enhancement only — establishes the upper bound.',
+    },
+    {
+      id: 'student',
+      label: 'Student',
+      icon: 'student',
+      input: '64×64 LR',
+      sr: '4× reconstruct',
+      note: 'Init. from frozen teacher weights, then distilled.',
+    },
+  ],
+  detector: 'ResNet-18 + FPN Faster R-CNN',
+  distill: {
+    formula: 'loss = L_det + 0.1 · L_EHR + 0.1 · L_KD',
+    note: 'Frequency-domain (DFT) loss aligns enhanced images and backbone/FPN features.',
+  },
+  results: [
+    { who: 'Teacher', input: '256×256 HR', map: 90.44 },
+    { who: 'Student', input: '64×64 LR', map: 91.51 },
+  ],
+  weights: { total: 148, shared: 80, changed: 68 },
+  stats: [
+    { value: '16×', label: 'fewer input pixels' },
+    { value: '+1.08', label: 'pt mAP, student ahead' },
+    { value: '80/148', label: 'layers byte-identical' },
+  ],
+};
+
 export const PLACEHOLDER = {
-  detectionMetrics: [
-    { metric: 'mAP@0.5 (held-out)', value: '0.91', unit: '', note: 'Tested performance.' },
-    { metric: '<32px Object Recall', value: '0.84', unit: '', note: 'Small target recall.' },
-    { metric: 'SAHI Precision Gain', value: '+14.2', unit: 'pp', note: 'Tiled inference lift.' },
-    { metric: 'Inference Latency', value: '28', unit: 'ms', note: 'Edge GPU compute.' },
-    { metric: 'False Positive Rate', value: '0.02', unit: '', note: 'Bird vs drone.' },
-  ],
-  imageSlots: [
-    {
-      id: 'frame-raw',
-      caption: 'Raw optical crop (small distant target)',
-      hint: 'Original capture (1200px+)',
-    },
-    {
-      id: 'frame-sr',
-      caption: 'SAHI inference + detector overlay',
-      hint: 'Processed capture with BBox',
-    },
-  ],
   team: {
     institution: 'SIH 2026',
     problemId: 'JATAYU Counter-UAS',
