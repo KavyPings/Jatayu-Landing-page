@@ -7,7 +7,7 @@ import { envelopeAt } from '../lib/specfinder.js';
 import { score } from '../lib/scoring.js';
 import Backdrop from '../three/Backdrop.jsx';
 import { Progress, Reel, TopBar } from './Chrome.jsx';
-import { CloseSlide, EconomicsSlide, GapSlide, SplitSlide, StageFooter, StageProse, StatusSlide, TitleSlide, STAGE_BY_ID } from './Slides.jsx';
+import { CloseSlide, EconomicsSlide, GapSlide, SplitSlide, StageFooter, TitleSlide, STAGE_BY_ID } from './Slides.jsx';
 import DetectionSlide from './slides/DetectionSlide.jsx';
 import SpecFinderSlide from './slides/SpecFinderSlide.jsx';
 import ReachabilitySlide from './slides/ReachabilitySlide.jsx';
@@ -34,24 +34,18 @@ export default function Deck() {
 
   /* Stage D drives everything downstream. */
   const [windowS, setWindowS] = useState(6.1);
-  /* Stage E: null until a presenter overrides the measured envelope by hand. */
-  const [override, setOverride] = useState(null);
   const [horizon, setHorizon] = useState(30);
   /* Stage A: the mocked link class. */
   const [linkId, setLinkId] = useState('hopping');
 
+  /* Stage D measures the envelope; Stage E propagates it. There is no hand
+     override any more, so the chain is strictly one-directional. */
   const env = envelopeAt(windowS);
-  const vMax = override?.vMax ?? env.vUpper;
-  const rMin = override?.rMin ?? env.rMin;
+  const vMax = env.vUpper;
+  const rMin = env.rMin;
   const link = LINK_CLASSES.find((l) => l.id === linkId);
 
-  /* Re-measuring the envelope discards a manual override. Stage D is upstream
-     of Stage E and the deck should behave that way, rather than quietly keeping
-     a stale hand-set radius. */
-  const handleWindow = useCallback((v) => {
-    setWindowS(v);
-    setOverride(null);
-  }, []);
+  const handleWindow = useCallback((v) => setWindowS(v), []);
 
   const targets = useMemo(() => BASE_ASSETS.map((a) => ({ id: a.id, probes: probePoints(a.polygon) })), []);
 
@@ -147,51 +141,43 @@ export default function Deck() {
     title: <TitleSlide onAdvance={() => go(1)} />,
     gap: <GapSlide />,
     detection: (
-      <SplitSlide fit stage={stage('detection')} footer={<StageFooter stage={stage('detection')} />}>
+      <SplitSlide stage={stage('detection')} footer={<StageFooter stage={stage('detection')} />}>
         <DetectionSlide />
       </SplitSlide>
     ),
     specfinder: (
-      <SplitSlide fit stage={stage('specfinder')} footer={<StageFooter stage={stage('specfinder')} />}>
+      <SplitSlide note="A camera measures bearing, not speed. Radar supplies the range that resolves the scale." stage={stage('specfinder')} footer={<StageFooter stage={stage('specfinder')} />}>
         <SpecFinderSlide windowS={windowS} onWindowChange={handleWindow} />
-        <StageProse stage={stage('specfinder')} dense />
       </SplitSlide>
     ),
     reachability: (
-      <SplitSlide fit stage={stage('reachability')} footer={<StageFooter stage={stage('reachability')} />}>
+      <SplitSlide note="Hamilton-Jacobi, not Jacobian. The live tier is closed-form Dubins; the guaranteed 3D set needs a grid solver." stage={stage('reachability')} footer={<StageFooter stage={stage('reachability')} />}>
         <ReachabilitySlide
           vMax={vMax}
           rMin={rMin}
           horizon={horizon}
           horizons={HORIZONS}
           assets={assets}
-          onVMax={(v) => setOverride({ vMax: v, rMin })}
-          onRMin={(r) => setOverride({ vMax, rMin: r })}
           onHorizon={setHorizon}
         />
-        <StageProse stage={stage('reachability')} dense />
       </SplitSlide>
     ),
     radio: (
-      <SplitSlide fit stage={stage('radio')} footer={<StageFooter stage={stage('radio')} />}>
+      <SplitSlide note="RF never confirms the drone. It attaches one attribute to a track physical sensing has already confirmed." stage={stage('radio')} footer={<StageFooter stage={stage('radio')} />}>
         <RadioSlide link={link} onLink={setLinkId} stage={stage('radio')} />
-        <StageProse stage={stage('radio')} dense />
       </SplitSlide>
     ),
     twin: (
-      <SplitSlide fit stage={stage('twin')} footer={<StageFooter stage={stage('twin')} />}>
+      <SplitSlide note="Notional layout. Real ones are built on-site by cleared personnel and never leave the station network." stage={stage('twin')} footer={<StageFooter stage={stage('twin')} />}>
         <TwinSlide />
-        <StageProse stage={stage('twin')} dense />
       </SplitSlide>
     ),
     decision: (
-      <SplitSlide fit stage={stage('decision')} footer={<StageFooter stage={stage('decision')} />}>
+      <SplitSlide note="Below the confidence gate the system refuses to recommend a tier at all." stage={stage('decision')} footer={<StageFooter stage={stage('decision')} />}>
         <DecisionSlide result={result} link={link} atRisk={atRisk} windowS={windowS} />
-        <StageProse stage={stage('decision')} dense />
       </SplitSlide>
     ),
     economics: <EconomicsSlide />,
-    status: <StatusSlide />,
     close: <CloseSlide />,
   };
 

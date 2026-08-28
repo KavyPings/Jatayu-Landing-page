@@ -54,7 +54,6 @@ const SPLIT_FRAME = [-0.58, 0.28];
 const SHOTS = {
   title: { pos: [-3.4, 7.2, -2.6], target: [-9.8, 3.9, -11.8], frame: FIELD_FRAME, show: ['base', 'quad', 'rings'] },
   gap: { pos: [-16, 15, 34], target: [0, 5.2, 0], frame: [0.5, 0.46], show: ['base', 'quad', 'wing', 'rings'] },
-  status: { pos: [26, 18, 40], target: [0, 5, 0], frame: [0.52, 0.48], show: ['base', 'rings', 'radar', 'wing'] },
   close: { pos: [1.5, 6.2, 14], target: [-2, 5.4, 0], frame: FIELD_FRAME, show: ['quad', 'rings', 'wing'] },
 
   detection: { pos: [-4.6, 8.4, -6.4], target: [-9.8, 3.6, -11.8], frame: SPLIT_FRAME, show: ['quad'] },

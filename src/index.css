@@ -205,6 +205,23 @@
   }
 }
 
+/* Short projectors.
+ *
+ * The deck never scrolls, so on a 720p output the only way to fit is to give
+ * the content back the padding it does not need. Vertical padding on the Cloud
+ * panel and the reel height are the two places with slack; both come down and
+ * the layout stays exactly as composed, just tighter. Nothing is resized, so
+ * the type scale and the charts are unchanged. */
+@media (max-height: 780px) {
+  :root {
+    --reel-h: 62px;
+  }
+  .panel-pad {
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rise {
     opacity: 1;

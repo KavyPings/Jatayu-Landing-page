@@ -1,4 +1,3 @@
-import { useId, useState } from 'react';
 import { STATUS } from '../../lib/content.js';
 
 /**
@@ -93,68 +92,22 @@ export function Admission({ title, text, tone = 'onyx' }) {
  * Chart frame. Every figure gets a title, a caption saying what the reader is
  * looking at, and a table view so no value is reachable only by hovering.
  */
-export function Figure({ title, caption, children, table, provisional = false }) {
-  const [showTable, setShowTable] = useState(false);
-  const id = useId();
-
+export function Figure({ title, caption, children, provisional = false, grow = false }) {
   return (
-    <figure className="w-full">
-      <figcaption className="mb-3 mt-4 sm:mt-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-        <div className="min-w-0">
-          <h4 className="text-[14px] font-semibold tracking-[-0.01em] text-onyx">
-            {title}
-            {provisional ? <span className="ml-2 font-mono text-[10.5px] uppercase tracking-[0.18em] text-ink-3">simulated</span> : null}
-          </h4>
-          {caption ? <p className="mt-1 max-w-[64ch] text-[12.5px] leading-relaxed text-ink-3">{caption}</p> : null}
-        </div>
-        {table ? (
-          <button
-            type="button"
-            onClick={() => setShowTable((v) => !v)}
-            aria-expanded={showTable}
-            aria-controls={`${id}-table`}
-            className="ghost label shrink-0 px-2.5 py-1.5"
-          >
-            {showTable ? 'Chart' : 'Table'}
-          </button>
-        ) : null}
-      </figcaption>
-
-      {showTable && table ? (
-        <div id={`${id}-table`} className="overflow-x-auto">
-          {table}
-        </div>
-      ) : (
-        children
-      )}
+    <figure className={grow ? 'flex min-h-0 w-full flex-1 flex-col' : 'w-full'}>
+      {title || caption ? (
+        <figcaption className="mb-2.5">
+          {title ? (
+            <h4 className="text-[13px] font-semibold tracking-[-0.01em] text-onyx">
+              {title}
+              {provisional ? <span className="ml-2 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-3">simulated</span> : null}
+            </h4>
+          ) : null}
+          {caption ? <p className="mt-1 max-w-[72ch] text-[11.5px] leading-snug text-ink-3">{caption}</p> : null}
+        </figcaption>
+      ) : null}
+      {grow ? <div className="flex min-h-0 flex-1 flex-col">{children}</div> : children}
     </figure>
-  );
-}
-
-export function DataTable({ columns, rows }) {
-  return (
-    <table className="w-full border-collapse text-left font-mono text-[12px]">
-      <thead>
-        <tr className="border-b border-onyx/25">
-          {columns.map((c) => (
-            <th key={c} scope="col" className="px-3 py-2 font-normal uppercase tracking-[0.14em] text-ink-3">
-              {c}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((r, i) => (
-          <tr key={i} className="border-b border-onyx/10 last:border-0">
-            {r.map((cell, j) => (
-              <td key={j} className={`px-3 py-2 align-top ${j === 0 ? 'text-onyx' : 'tnum text-ink-2'}`}>
-                {cell}
-              </td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
   );
 }
 

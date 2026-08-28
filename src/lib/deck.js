@@ -16,7 +16,6 @@ export const SLIDES = [
   { id: 'twin', reel: 'Digital twin', sub: 'Stage F', surface: 'split', stage: 'F' },
   { id: 'decision', reel: 'Fusion, decision', sub: 'Stage G', surface: 'split', stage: 'G' },
   { id: 'economics', reel: 'Economics', sub: 'Exchange', surface: 'split' },
-  { id: 'status', reel: 'Status', sub: 'Evidence', surface: 'field' },
   { id: 'close', reel: 'Jatayu', sub: 'Close', surface: 'field' },
 ];
 

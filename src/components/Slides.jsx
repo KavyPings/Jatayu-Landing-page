@@ -1,7 +1,8 @@
 import { ArrowRight } from '@phosphor-icons/react';
-import { COSTS, FRAMING, HERO, INCIDENTS, LATENCY_CHECK, PLACEHOLDER, PROOF, STAGES, TRIAGE } from '../lib/content.js';
-import { ACCENT, NEUTRAL, fmtINR, log10 } from '../lib/charts.js';
-import { Admission, DataTable, Figure, Inset, Meta, Panel, Rule, StatusChip, TagRow } from './ui/Primitives.jsx';
+import { COST, FRAMING, HERO, INCIDENTS, LATENCY_CHECK, PLACEHOLDER, STAGES } from '../lib/content.js';
+import { ACCENT, NEUTRAL, RAMP_4, linear } from '../lib/charts.js';
+import { Figure, Inset, Meta, Panel, Rule, StatusChip, TagRow } from './ui/Primitives.jsx';
+import { useBoxSize } from '../hooks/useBoxSize.js';
 
 /**
  * Slide bodies.
@@ -29,25 +30,25 @@ export function FieldSlide({ children, className = '' }) {
 /**
  * Headline on the field, instrument on a Cloud panel beside it.
  *
- * `fit` guards the panel against clipping. The default panel centres its
- * content and hides the overflow, which reads cleanly only while everything
- * fits — but the fit depends on the viewport height, and Windows display
- * scaling makes the effective height smaller than the pixel count suggests, so
- * a panel that clears at 80% zoom loses its top and bottom edges at 100%. With
- * `fit`, the panel scrolls its overflow instead of hiding it (auto margins keep
- * it centred while it fits, without the flex `justify-center` bug that makes the
- * top unreachable once it doesn't) and reclaims the excess top padding the
- * default keeps over the top bar. Nothing is ever cut, at any zoom or scale.
+ * The panel is a flex column that fills the slide and never scrolls. Slides
+ * hand it content sized to fit the shortest projector we care about, and the
+ * content distributes itself into whatever height it is given: an instrument
+ * marked `flex-1` grows on a tall screen instead of leaving a gap under it, and
+ * compresses on a short one instead of pushing a scrollbar.
+ *
+ * That is why every figure on a split slide is height-responsive. A fixed-height
+ * chart in a variable-height box can only ever be wrong at one end: it clips at
+ * 1366x768 or floats in dead space at 1080p. Both were happening here.
+ *
+ * `note` is one short line of the stage's own caveat, kept on the field beside
+ * the headline rather than inside the panel, so the instrument stays uncrowded.
  */
-export function SplitSlide({ stage, kicker, children, footer, fit = false }) {
-  const panelClass = fit
-    ? 'min-h-0 overflow-y-auto flex flex-col px-6 py-6 sm:px-10 sm:pt-16 lg:col-span-8 lg:px-12 lg:pb-4 lg:pt-16'
-    : 'min-h-0 overflow-hidden flex flex-col justify-center px-6 py-6 sm:px-10 sm:pt-24 lg:col-span-8 lg:px-12 lg:pb-12 lg:pt-28';
+export function SplitSlide({ stage, kicker, children, footer, note }) {
   return (
     <div className="grid h-full w-full grid-cols-1 items-stretch lg:grid-cols-12">
-      <div className="flex min-h-0 flex-col justify-end overflow-y-auto px-6 pb-8 pt-24 sm:px-10 lg:col-span-4 lg:px-[40px]">
+      <div className="flex min-h-0 flex-col justify-end overflow-hidden px-6 pb-8 pt-24 sm:px-10 lg:col-span-4 lg:px-[40px]">
         {stage ? (
-          <p className="rise label mb-5 text-cloud/85 font-medium shadow-subheading">
+          <p className="rise label mb-4 font-medium text-cloud/85 shadow-subheading">
             Stage {stage.stage}
             <span className="mx-2 text-cloud/40">/</span>
             {stage.status === 'working' ? 'Working today' : stage.status === 'mocked' ? 'Mocked input' : 'Built to depth'}
@@ -56,12 +57,17 @@ export function SplitSlide({ stage, kicker, children, footer, fit = false }) {
         <h2 className="rise display text-cloud shadow-heading drop-shadow-lg" style={{ fontSize: DISPLAY_SPLIT }}>
           {stage ? stage.name : kicker}
         </h2>
-        {stage ? <p className="rise mt-5 max-w-[34ch] text-[17px] font-medium leading-[1.3] tracking-[-0.01em] text-cloud shadow-subheading drop-shadow-md">{stage.kicker}</p> : null}
-        {footer ? <div className="rise mt-7">{footer}</div> : null}
+        {stage ? (
+          <p className="rise mt-4 max-w-[34ch] text-[16px] font-medium leading-[1.3] tracking-[-0.01em] text-cloud shadow-subheading drop-shadow-md">
+            {stage.kicker}
+          </p>
+        ) : null}
+        {note ? <p className="rise mt-4 max-w-[36ch] text-[12.5px] leading-snug text-cloud/75">{note}</p> : null}
+        {footer ? <div className="rise mt-6">{footer}</div> : null}
       </div>
 
-      <Panel className={panelClass}>
-        <div className={`rise mx-auto w-full max-w-[1180px]${fit ? ' my-auto' : ''}`}>{children}</div>
+      <Panel className="panel-pad flex min-h-0 flex-col overflow-hidden px-6 py-6 sm:px-10 lg:col-span-8 lg:px-12 lg:py-12">
+        <div className="rise mx-auto flex min-h-0 w-full max-w-[1180px] flex-1 flex-col">{children}</div>
       </Panel>
     </div>
   );
@@ -123,179 +129,292 @@ export function GapSlide() {
 
 /* --------------------------------------------------------------- economics */
 
-const LO = 1e3;
-const HI = 1e9;
-const TICKS = [1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9];
+/**
+ * The cost case, from `Knowledge base/cost analysis/`.
+ *
+ * Four moves, in the order a procurement reader needs them:
+ *   1. what the installation costs, and how little of it is Jatayu
+ *   2. where the saving actually comes from, by channel and by scenario
+ *   3. how long the layer takes to pay for itself, including a stress floor
+ *   4. the break-even test, stated as a number of avoided engagements
+ *
+ * Every figure is an output of that folder's model rather than an assertion,
+ * and the assumption doing the most work is swept rather than hidden.
+ */
+
+const CR = (v, d = 2) => `${v.toFixed(d)} Cr`;
+
+/** Horizontal cost stack. One bar per capital line, Jatayu's share picked out. */
+function CostStack() {
+  const max = Math.max(...COST.stack.map((r) => r.cr));
+  return (
+    <Figure
+      title={`Where the ${CR(COST.station)} goes`}
+      caption="One station: detect, decide, soft-kill. Only the accented lines are Jatayu; the rest is hardware the force buys regardless."
+    >
+      <div className="flex flex-col gap-[5px]">
+        {COST.stack.map((r) => {
+          const mine = r.group === 'jatayu';
+          return (
+            <div key={r.label} className="grid grid-cols-[minmax(0,9rem)_1fr] items-center gap-2">
+              <span className={`truncate text-right text-[11px] leading-tight ${mine ? 'font-semibold text-jetstream' : 'text-ink-2'}`}>
+                {r.label}
+              </span>
+              <div className="relative h-[15px]">
+                <div
+                  className="absolute inset-y-0 left-0"
+                  style={{ width: `${(r.cr / max) * 74}%`, background: mine ? ACCENT : NEUTRAL, opacity: mine ? 1 : 0.55 }}
+                />
+                <span
+                  className={`tnum absolute top-1/2 -translate-y-1/2 whitespace-nowrap pl-2 font-mono text-[10.5px] ${
+                    mine ? 'font-semibold text-jetstream' : 'text-ink-3'
+                  }`}
+                  style={{ left: `${(r.cr / max) * 74}%` }}
+                >
+                  {CR(r.cr)}
+                </span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </Figure>
+  );
+}
+
+/**
+ * Cumulative net benefit against time, one line per scenario.
+ *
+ * Drawn as a plot rather than a table of payback months because the shape is
+ * the argument: every line crosses zero, and the shallowest one still crosses
+ * inside five years.
+ */
+const PB_W = 420;
+const PB_PAD = { l: 32, r: 8, t: 8, b: 20 };
+const PB_YEARS = 5;
+const PB_YMAX = 30;
+
+function PaybackChart() {
+  const [plotRef, plotBox] = useBoxSize({ w: 420, h: 150 });
+  const PB_H = Math.max(120, Math.round((PB_W * plotBox.h) / plotBox.w));
+  const lines = [...COST.scenarios].reverse().map((sc, i) => ({
+    label: sc.label,
+    annual: sc.total,
+    color: sc.reference ? ACCENT : RAMP_4[i + 1],
+    emphasis: Boolean(sc.reference),
+  }));
+  lines.push({ label: COST.stressFloor.label, annual: COST.stressFloor.total, color: RAMP_4[3], emphasis: false });
+
+  const cap = COST.marginal.total;
+  const opx = COST.marginal.opexPerYear;
+  const sx = linear(0, PB_YEARS, PB_PAD.l, PB_W - PB_PAD.r);
+  const sy = linear(-3, PB_YMAX, PB_H - PB_PAD.b, PB_PAD.t);
+  const at = (annual, t) => -cap + (annual - opx) * t;
+  const crossing = (annual) => cap / (annual - opx);
+
+  return (
+    <Figure
+      title={`Payback on the ${CR(COST.marginal.total)} retrofit`}
+      caption={`Against ${CR(cap)} capital and ${CR(opx)} a year to run. Every scenario crosses zero, including the stress floor.`}
+    >
+      <svg
+        viewBox={`0 0 ${PB_W} ${PB_H}`}
+        ref={plotRef}
+        className="w-full"
+        role="img"
+        aria-label="Payback curves. The base scenario crosses break-even at 1.4 months and the stress floor at 4.8 years."
+      >
+        {[0, 10, 20, 30].map((v) => (
+          <g key={v}>
+            <line x1={PB_PAD.l} y1={sy(v)} x2={PB_W - PB_PAD.r} y2={sy(v)} stroke="currentColor" className="text-onyx/10" strokeWidth="1" />
+            <text x={PB_PAD.l - 5} y={sy(v) + 3} textAnchor="end" className="tnum fill-ink-3 font-mono" style={{ fontSize: 8 }}>
+              {v}
+            </text>
+          </g>
+        ))}
+        {[0, 1, 2, 3, 4, 5].map((t) => (
+          <text key={t} x={sx(t)} y={PB_H - 7} textAnchor="middle" className="tnum fill-ink-3 font-mono" style={{ fontSize: 8 }}>
+            {t}
+          </text>
+        ))}
+        <text x={PB_PAD.l + 2} y={PB_PAD.t + 1} className="fill-ink-3 font-mono" style={{ fontSize: 7 }}>
+          ₹Cr
+        </text>
+        <text x={(PB_PAD.l + PB_W - PB_PAD.r) / 2} y={PB_H - 0.5} textAnchor="middle" className="fill-ink-3 font-mono" style={{ fontSize: 7.5 }}>
+          years after commissioning
+        </text>
+
+        {/* Break-even. Where each curve crosses it is the whole point. */}
+        <line x1={PB_PAD.l} y1={sy(0)} x2={PB_W - PB_PAD.r} y2={sy(0)} className="stroke-onyx/45" strokeWidth="1.2" />
+
+        {lines.map((l) => {
+          const end = at(l.annual, PB_YEARS);
+          const capped = end > PB_YMAX;
+          const tEnd = capped ? (PB_YMAX + cap) / (l.annual - opx) : PB_YEARS;
+          const cross = crossing(l.annual);
+          return (
+            <g key={l.label}>
+              <line
+                x1={sx(0)}
+                y1={sy(at(l.annual, 0))}
+                x2={sx(tEnd)}
+                y2={sy(capped ? PB_YMAX : end)}
+                stroke={l.color}
+                strokeWidth={l.emphasis ? 2.4 : 1.6}
+                strokeLinecap="round"
+              />
+              {cross <= PB_YEARS ? <circle cx={sx(cross)} cy={sy(0)} r="3.4" fill="#ffffff" stroke={l.color} strokeWidth="2" /> : null}
+            </g>
+          );
+        })}
+      </svg>
+
+      <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1">
+        {lines.map((l) => {
+          const months = crossing(l.annual) * 12;
+          return (
+            <li key={l.label} className="flex items-center gap-2">
+              <span aria-hidden="true" className="block h-[3px] w-4 shrink-0" style={{ background: l.color }} />
+              <span className={`min-w-0 truncate text-[10.5px] ${l.emphasis ? 'font-semibold text-onyx' : 'text-ink-2'}`}>{l.label}</span>
+              <span className="tnum ml-auto shrink-0 font-mono text-[10px] text-ink-3">
+                {months < 12 ? `${months.toFixed(1)} mo` : `${(months / 12).toFixed(1)} yr`}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </Figure>
+  );
+}
+
+/** Where the saving comes from: four channels, stacked, across three scenarios. */
+function SavingsChannels() {
+  const max = Math.max(...COST.scenarios.map((sc) => sc.total));
+  return (
+    <Figure
+      title="Where the saving comes from"
+      caption="Four channels, modelled separately so any one can be discounted. Right-sizing is the mechanism."
+    >
+      <div className="flex flex-col gap-3">
+        {COST.scenarios.map((sc) => (
+          <div key={sc.id}>
+            <div className="flex items-baseline justify-between gap-3">
+              <span className={`text-[11.5px] ${sc.reference ? 'font-semibold text-onyx' : 'text-ink-2'}`}>
+                {sc.label}
+                <span className="ml-2 font-mono text-[10px] text-ink-3">{sc.tracks} tracks/yr</span>
+              </span>
+              <span className={`tnum font-mono text-[12px] ${sc.reference ? 'font-semibold text-jetstream' : 'text-ink-2'}`}>
+                {CR(sc.total)}/yr
+              </span>
+            </div>
+            <div className="mt-1 flex h-4 w-full gap-[2px]">
+              {COST.channels.map((ch, i) => (
+                <div
+                  key={ch.key}
+                  className="h-full"
+                  style={{ width: `${(sc[ch.key] / max) * 100}%`, background: i === 0 ? ACCENT : RAMP_4[i] }}
+                />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1">
+        {COST.channels.map((ch, i) => (
+          <li key={ch.key} className="flex items-center gap-1.5">
+            <span aria-hidden="true" className="block h-2.5 w-2.5 shrink-0" style={{ background: i === 0 ? ACCENT : RAMP_4[i] }} />
+            <span className="text-[10.5px] text-ink-2">{ch.label}</span>
+          </li>
+        ))}
+      </ul>
+    </Figure>
+  );
+}
+
+/** The assumption doing the most work, swept end to end, in one line. */
+function HardKillSweep() {
+  return (
+    <div>
+      <Meta className="text-ink-3">If the hard-kill cost assumption is wrong</Meta>
+      <div className="mt-1.5 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        {COST.hardKillSweep.map((h) => (
+          <span key={h.label} className="flex items-baseline gap-1.5">
+            <span className={`tnum font-mono text-[12.5px] font-semibold ${h.base ? 'text-jetstream' : 'text-onyx'}`}>
+              {h.paybackMonths} mo
+            </span>
+            <span className="text-[10px] text-ink-3">{h.label}</span>
+          </span>
+        ))}
+      </div>
+      <p className="mt-1 text-[10.5px] leading-snug text-ink-3">Survives the whole range, ₹5 L to ₹1.2 Cr.</p>
+    </div>
+  );
+}
 
 export function EconomicsSlide() {
-  const pct = log10(LO, HI, 0, 100);
+  const { marginal, breakEven, programme } = COST;
+  const keyFigures = [
+    { v: `${marginal.pctOfStation}%`, l: 'of the installation is Jatayu', accent: true },
+    { v: `${COST.scenarios[1].paybackMonths} mo`, l: 'payback, base scenario' },
+    { v: `${breakEven.hardKillsPerYear}`, l: 'avoided hard-kills clears year one' },
+    { v: `${programme.returnMultiple}x`, l: 'ten-year return, 30 stations' },
+  ];
 
   return (
     <SplitSlide
       fit
-      kicker="₹5,000 Soft-Kill vs ₹35 Cr Missile"
+      kicker={`${CR(marginal.total)} of a ${CR(COST.station)} station`}
       footer={
         <p className="max-w-[34ch] text-[13.5px] font-medium leading-relaxed text-cloud">
-          Don't waste crore-class interceptors on sub-lakh commercial threats.
+          You are not paying for detection. You are paying to stop wasting the effectors you already bought.
         </p>
       }
     >
-      <Figure
-        title="Engagement Cost Spectrum (INR Log Scale)"
-        caption="One misallocated missile pays for the whole Jatayu engine many times over."
-        table={
-          <DataTable
-            columns={['Option', 'Cost, INR', 'Side']}
-            rows={COSTS.map((c) => [c.label, fmtINR(c.inr), c.side === 'threat' ? 'Threat' : 'Defender'])}
-          />
-        }
-      >
-        <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,15rem)_1fr]">
-          {COSTS.map((c) => {
-            const top = c.inr >= 1e8;
-            return (
-              <div key={c.label} className="contents">
-                <div className="flex flex-col justify-center py-0.5 sm:items-end sm:pr-6 sm:text-right">
-                  <span className={`text-[13.5px] leading-snug ${top ? 'text-onyx' : 'text-ink-2'}`}>{c.label}</span>
-                  <span className="mt-0.5 font-mono text-[11px] leading-snug text-ink-3">{c.sub}</span>
-                </div>
-                <div className="relative flex items-center py-0.5">
-                  <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-                    {TICKS.map((t) => (
-                      <span key={t} className="absolute inset-y-0 w-px bg-onyx/12" style={{ left: `${pct(t)}%` }} />
-                    ))}
-                  </div>
-                  <div className="relative h-[15px] w-full">
-                    <div
-                      className="absolute inset-y-0 left-0"
-                      style={{ width: `max(${pct(c.inr)}%, 3px)`, background: top ? ACCENT : NEUTRAL, opacity: top ? 1 : 0.7 }}
-                    />
-                    <span
-                      className={`tnum absolute top-1/2 -translate-y-1/2 whitespace-nowrap pl-2.5 font-mono text-[12px] ${
-                        top ? 'text-jetstream' : 'text-ink-2'
-                      }`}
-                      style={{ left: `max(${pct(c.inr)}%, 3px)` }}
-                    >
-                      {fmtINR(c.inr)}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-
-          <div className="hidden sm:block" />
-          <div className="relative h-8">
-            <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-onyx/25" />
-            {TICKS.map((t, i) => (
-              <span
-                key={t}
-                className={`tnum absolute top-2 whitespace-nowrap font-mono text-[11px] text-ink-3 ${
-                  i === 0 ? '' : i === TICKS.length - 1 ? '-translate-x-full' : '-translate-x-1/2'
-                }`}
-                style={{ left: `${pct(t)}%` }}
-              >
-                {fmtINR(t)}
-              </span>
-            ))}
-            <span className="absolute left-0 top-6 font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink-3">
-              Indian rupees, log scale
-            </span>
+      {/* The four numbers a procurement reader is actually looking for. */}
+      <div className="grid shrink-0 grid-cols-2 gap-x-6 gap-y-2 border-b border-onyx/15 pb-2.5 lg:grid-cols-4">
+        {keyFigures.map((k) => (
+          <div key={k.l}>
+            <p className={`tnum display text-[23px] leading-none ${k.accent ? 'text-jetstream' : 'text-onyx'}`}>{k.v}</p>
+            <p className="mt-1 max-w-[22ch] text-[10.5px] leading-snug text-ink-3">{k.l}</p>
           </div>
-        </div>
-      </Figure>
+        ))}
+      </div>
 
-      <div className="mt-2 border-t border-onyx/25 pt-2">
-        <div className="grid gap-x-10 gap-y-2 md:grid-cols-3">
-          {TRIAGE.map((t, i) => (
-            <div key={t.label}>
-              <p className="max-w-[32ch] text-[12.5px] leading-snug text-ink-2">{t.label}</p>
-              <p className={`tnum mt-1 font-sans font-bold [text-shadow:none] ${i === 0 ? 'text-ink-3' : 'text-onyx'}`} style={{ fontSize: 'clamp(1.45rem, 2.3vw, 1.95rem)' }}>
-                {t.crore} Cr
-              </p>
-            </div>
-          ))}
-          <div>
-            <p className="max-w-[32ch] text-[12.5px] leading-snug text-ink-2">Annual saving from correct triage alone</p>
-            <p className="tnum mt-1 font-sans font-bold [text-shadow:none] text-jetstream" style={{ fontSize: 'clamp(1.45rem, 2.3vw, 1.95rem)' }}>
-              {(TRIAGE[0].crore - TRIAGE[1].crore).toFixed(0)} Cr
+      <div className="mt-2.5 grid min-h-0 flex-1 content-center gap-x-8 gap-y-6 lg:grid-cols-2 lg:grid-rows-[auto_auto]">
+        <CostStack />
+        <PaybackChart />
+        <SavingsChannels />
+
+        <div className="flex flex-col justify-between gap-3">
+          <HardKillSweep />
+
+          <div className="border-l-[1.5px] border-jetstream pl-3">
+            <p className="label mb-1.5 text-jetstream">The break-even test</p>
+            <p className="max-w-[50ch] text-[11.5px] leading-snug text-ink-2">
+              {CR(marginal.total)} to install, {CR(marginal.opexPerYear)} a year to run, so it must save {CR(breakEven.firstYearCost)} in
+              year one. That is {breakEven.hardKillsPerYear} avoided hard-kills, or under one against a VSHORAD missile.
             </p>
           </div>
-        </div>
 
-        <div className="mt-2 grid gap-6 border-t border-onyx/15 pt-2 md:grid-cols-2">
-          {LATENCY_CHECK.cases.map((c) => (
-            <div key={c.label}>
-              <p className="text-[12.5px] leading-snug text-ink-2">{c.label}</p>
-              <p className="tnum mt-1 font-sans font-bold [text-shadow:none] text-onyx" style={{ fontSize: 'clamp(1.2rem, 2vw, 1.6rem)' }}>
-                {c.margin}
-              </p>
-              <p className="mt-1 max-w-[42ch] text-[12px] leading-relaxed text-ink-3">
-                {c.flight} seconds of flight time against a {LATENCY_CHECK.budgetLo} to {LATENCY_CHECK.budgetHi} second budget.
-              </p>
+          <div>
+            <Meta className="text-ink-3">Programme, {programme.stations} stations</Meta>
+            <div className="mt-1.5 flex flex-wrap items-baseline gap-x-5 gap-y-1">
+              {[
+                [CR(programme.total), 'total programme'],
+                [`₹${programme.tenYearSaving.toLocaleString()} Cr`, 'ten-year fleet saving'],
+                [`₹${COST.validation.band[0]} to ₹${COST.validation.band[1]} Cr`, 'independent market band'],
+              ].map(([v, l]) => (
+                <span key={l} className="flex items-baseline gap-1.5">
+                  <span className="tnum font-mono text-[12.5px] font-semibold text-onyx">{v}</span>
+                  <span className="text-[10px] text-ink-3">{l}</span>
+                </span>
+              ))}
             </div>
-          ))}
+          </div>
         </div>
       </div>
     </SplitSlide>
-  );
-}
-
-/* ------------------------------------------------------------------ status */
-
-export function StatusSlide() {
-  return (
-    <FieldSlide>
-      <Inset>
-        <h2 className="rise display max-w-full sm:max-w-[28ch] text-cloud shadow-heading drop-shadow-xl leading-tight pt-1" style={{ fontSize: DISPLAY_SM }}>
-          What runs. And what we assert.
-        </h2>
-
-        <div className="rise mt-10 grid gap-x-8 gap-y-8 lg:grid-cols-12">
-          <div className="lg:col-span-7 rounded-none bg-transparent p-6 border border-cloud/30">
-            <Rule tone="cloud" />
-            <div className="mt-4 flex items-baseline justify-between gap-6">
-              <h3 className="text-[19px] font-semibold tracking-[-0.01em] text-cloud shadow-heading">Built and demonstrated</h3>
-              <span className="tnum font-mono text-[12px] text-peach font-semibold">4 of 7</span>
-            </div>
-            <ul className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2">
-              {PROOF.built.map((it) => (
-                <li key={it.stage}>
-                  <div className="flex items-baseline gap-3">
-                    <span className="label text-peach font-bold shadow-subheading">Stage {it.stage}</span>
-                    <span className="text-[15px] font-medium leading-tight text-cloud shadow-subheading">{it.name}</span>
-                  </div>
-                  <p className="mt-1.5 max-w-[38ch] text-[12.5px] leading-relaxed text-cloud/90">{it.backing}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="lg:col-span-5 rounded-none bg-transparent p-6 border border-cloud/35">
-            <Rule tone="cloud" />
-            <div className="mt-4 flex items-baseline justify-between gap-6">
-              <h3 className="text-[19px] font-semibold tracking-[-0.01em] text-cloud shadow-heading">Mocked or assumed</h3>
-              <span className="tnum font-mono text-[12px] text-peach font-semibold">3 of 7</span>
-            </div>
-            <ul className="mt-6 space-y-5">
-              {PROOF.asserted.map((it) => (
-                <li key={it.stage} className="border-b border-cloud/15 pb-4 last:border-b-0">
-                  <div className="flex items-baseline gap-3">
-                    <span className="label text-peach font-bold shadow-subheading">Stage {it.stage}</span>
-                    <span className="text-[15px] font-medium leading-tight text-cloud shadow-subheading">{it.name}</span>
-                  </div>
-                  <p className="mt-1.5 max-w-[44ch] text-[12.5px] leading-relaxed text-cloud/95">{it.backing}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        <p className="rise mt-8 max-w-[76ch] border-l-2 border-cloud/60 pl-4 text-[13.5px] leading-relaxed text-cloud/85 font-mono">
-          Scoring weights are calibrated via engineering judgment. Every system recommendation includes human-in-the-loop override logging for continuous model refinement.
-        </p>
-      </Inset>
-    </FieldSlide>
   );
 }
 
@@ -314,7 +433,7 @@ export function CloseSlide() {
 
         <div className="rise mt-8 grid gap-x-12 gap-y-8 border-t border-cloud/25 pt-6 lg:grid-cols-12">
           <p className="max-w-[42ch] text-[13.5px] leading-relaxed text-cloud/80 lg:col-span-5">
-            Named for the sentinel eagle of the Ramayana — whose decisive contribution was intelligence delivered to the operator empowered to act.
+            Named for the sentinel eagle of the Ramayana, whose decisive contribution was the intelligence he delivered to the person who had to act.
           </p>
           <div className="lg:col-span-3 lg:col-start-7">
             <p className="label text-cloud/55">Submission</p>
@@ -345,47 +464,6 @@ export function StageFooter({ stage }) {
       <StatusChip status={stage.status} tone="cloud" />
       <TagRow items={stage.tech} tone="cloud" />
     </div>
-  );
-}
-
-export function StageProse({ stage, dense = false }) {
-  return (
-    <>
-      <div className={`grid gap-x-10 border-t border-onyx/15 md:grid-cols-2 xl:grid-cols-3 ${dense ? 'mt-3 gap-y-3 pt-3' : 'mt-12 gap-y-8 pt-8'}`}>
-        {stage.body.map((b) => (
-          <div key={b.q}>
-            <h4 className="text-[13px] font-semibold tracking-[-0.01em] text-onyx">{b.q}</h4>
-            <p className={`max-w-[46ch] text-[13.5px] leading-relaxed text-ink-2 ${dense ? 'mt-1.5' : 'mt-2'}`}>{b.a}</p>
-          </div>
-        ))}
-      </div>
-
-      {stage.caveat || stage.correction || stage.security ? (
-        <div className={`grid gap-8 md:grid-cols-2 ${dense ? 'mt-4' : 'mt-9'}`}>
-          {stage.correction ? <Admission title={stage.correction.title} text={stage.correction.text} /> : null}
-          {stage.caveat ? <Admission title={stage.caveat.title} text={stage.caveat.text} /> : null}
-          {stage.security ? <Admission title={stage.security.title} text={stage.security.text} /> : null}
-        </div>
-      ) : null}
-
-      {stage.tiers ? (
-        <div className={dense ? 'mt-6' : 'mt-9'}>
-          <Meta className="text-ink-3">Solver tiers</Meta>
-          <div className="mt-3 grid gap-6 md:grid-cols-3">
-            {stage.tiers.map((t) => (
-              <div key={t.id} className="border-t border-onyx/25 pt-3">
-                <div className="flex items-baseline justify-between gap-3">
-                  <span className="font-mono text-[12px] text-onyx">{t.id}</span>
-                  <span className="tnum font-mono text-[11.5px] text-ink-3">{t.compute}</span>
-                </div>
-                <p className="mt-2 text-[13px] leading-snug text-ink-2">{t.method}</p>
-                <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-3">{t.when}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : null}
-    </>
   );
 }
 

@@ -1,7 +1,9 @@
 import { CONFIDENCE_GATE, CONTRIBUTION_LABELS, rationale } from '../../lib/scoring.js';
 import { TIERS } from '../../lib/content.js';
 import { ACCENT, GAP, RAMP_4 } from '../../lib/charts.js';
-import { DataTable, Figure, Meta } from '../ui/Primitives.jsx';
+import { ChartLine, HandPalm, Scales, ShieldCheck, Stack } from '@phosphor-icons/react';
+import { Figure, Meta } from '../ui/Primitives.jsx';
+import { Flow } from '../ui/Flow.jsx';
 
 /**
  * Stage G. Everything upstream lands here.
@@ -35,26 +37,27 @@ export default function DecisionSlide({ result, link, atRisk, windowS }) {
   });
 
   return (
-    <div className="grid gap-9 lg:grid-cols-12 lg:gap-7">
+    <div className="flex h-full min-h-0 flex-col gap-4">
+      {/* The gate is drawn as its own node because refusing to recommend is a
+          real output of this stage, not an error path. */}
+      <Flow
+        title="Stage G chain"
+        steps={[
+          { icon: Stack, label: 'Four channels', sub: 'class, payload, link, assets' },
+          { icon: Scales, label: 'Weighted sum', sub: 'threat score', accent: true },
+          { icon: ChartLine, label: 'Confidence', sub: 'from every stage', accent: true },
+          { icon: HandPalm, label: 'Gate', sub: 'hold if below 0.70', accent: true },
+          { icon: ShieldCheck, label: 'Tier', sub: 'human confirms' },
+        ]}
+      />
+
+    <div className="grid min-h-0 flex-1 content-center gap-6 lg:grid-cols-12 lg:gap-7">
+
       <div className="lg:col-span-7">
         <Figure
           title="Threat score, by evidence channel"
           caption="Four contributions summed. The widest channel carries the accent, so it is clear at a glance which evidence drove the tier."
-          table={
-            <DataTable
-              columns={['Channel', 'Contribution', 'Share']}
-              rows={[
-                ...KEYS.map((k) => [
-                  CONTRIBUTION_LABELS[k],
-                  result.contributions[k].toFixed(3),
-                  `${((result.contributions[k] / (result.total || 1)) * 100).toFixed(1)} pct`,
-                ]),
-                ['Total', result.total.toFixed(3), '100.0 pct'],
-                ['Confidence', result.confidence.toFixed(2), `gate ${CONFIDENCE_GATE.toFixed(2)}`],
-              ]}
-            />
-          }
-        >
+                  >
           <svg viewBox={`0 0 ${W} ${BAR_H + 34}`} className="w-full" role="img" aria-label={`Stacked bar. Threat score ${result.total.toFixed(2)}.`}>
             {segments.map((s) => (
               <rect
@@ -183,6 +186,7 @@ export default function DecisionSlide({ result, link, atRisk, windowS }) {
           </div>
         ) : null}
       </div>
+    </div>
     </div>
   );
 }

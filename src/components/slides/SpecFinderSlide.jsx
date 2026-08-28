@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Play } from '@phosphor-icons/react';
+import { Compass, Crosshair, FunnelSimple, Gauge, Play, RadioButton } from '@phosphor-icons/react';
 import { convergence, envelopeAt, SENSORS, TRUTH } from '../../lib/specfinder.js';
 import { ACCENT, NEUTRAL, SURFACE, bandPath, linePath, linear } from '../../lib/charts.js';
-import { DataTable, Figure, LegendKey, Meta } from '../ui/Primitives.jsx';
+import { Figure, LegendKey, Meta } from '../ui/Primitives.jsx';
+import { Flow } from '../ui/Flow.jsx';
 import SpecFinderViewer from './SpecFinderViewer.jsx';
 
 /**
@@ -46,29 +47,29 @@ export default function SpecFinderSlide({ windowS, onWindowChange }) {
   const hoverM = hover == null ? null : data.mono[hover];
 
   return (
-    <div className="grid gap-9 xl:grid-cols-5 xl:gap-8">
-      <div className="xl:col-span-3">
+    <div className="flex h-full min-h-0 flex-col gap-4">
+      {/* What the stage actually does, before the figure that proves it. The
+          fusion node is the whole point: neither sensor alone gets there. */}
+      <Flow
+        title="Stage D chain"
+        steps={[
+          { icon: RadioButton, label: 'Radar', sub: 'range, 15 Hz' },
+          { icon: Compass, label: 'Camera', sub: 'bearing, 60 Hz' },
+          { icon: Crosshair, label: 'ENU fuse', sub: '3D position', accent: true },
+          { icon: FunnelSimple, label: 'IMM filter', sub: 'CV / CA / CT', accent: true },
+          { icon: Gauge, label: 'Envelope', sub: 'v, R_min, climb', accent: true },
+        ]}
+        note="A camera measures bearing, not speed. Radar supplies the range that resolves the scale, and only the fusion gives a 3D velocity."
+      />
+
+    <div className="grid min-h-0 flex-1 content-center gap-6 xl:grid-cols-5 xl:gap-8">
+
+      <div className="flex min-h-0 flex-col xl:col-span-3">
         <Figure
           provisional
           title="Estimated maximum speed against a known ground truth"
           caption="Ground truth 30.0 m/s. Fused radar range and camera bearing; the shaded 95% band narrows as the observation window grows."
-          table={
-            <DataTable
-              columns={['Window', 'Fused estimate', '95 pct band', 'Monocular only']}
-              rows={data.fused
-                .filter((_, i) => i % 10 === 9)
-                .map((d, i) => {
-                  const m = data.mono[data.fused.indexOf(d)];
-                  return [
-                    `${d.t.toFixed(1)} s`,
-                    `${d.v.toFixed(2)} m/s`,
-                    `${d.lo.toFixed(1)} to ${d.hi.toFixed(1)}`,
-                    `${m.v.toFixed(2)} m/s`,
-                  ];
-                })}
-            />
-          }
-        >
+                  >
           <svg
             viewBox={`0 0 ${W} ${H}`}
             className="w-full touch-none"
@@ -194,7 +195,7 @@ export default function SpecFinderSlide({ windowS, onWindowChange }) {
               );
             })}
           </div>
-          <p className="mt-1.5 font-mono text-[10px] leading-snug text-ink-3">Illustrative — best-fit: coordinated turn.</p>
+          <p className="mt-1.5 font-mono text-[10px] leading-snug text-ink-3">Illustrative. Best fit: coordinated turn.</p>
         </div>
 
         <Meta className="mt-3.5 block">Estimated envelope → reachability</Meta>
@@ -222,6 +223,7 @@ export default function SpecFinderSlide({ windowS, onWindowChange }) {
       </div>
 
       {demoOpen ? <SpecFinderViewer onClose={() => setDemoOpen(false)} /> : null}
+    </div>
     </div>
   );
 }

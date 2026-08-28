@@ -1,6 +1,8 @@
+import { CellTower, Compass, RadioButton, ShieldWarning, WaveSine } from '@phosphor-icons/react';
 import { LINK_CLASSES } from '../../lib/content.js';
-import { log10 } from '../../lib/charts.js';
+import { ACCENT, NEUTRAL, log10 } from '../../lib/charts.js';
 import { Meta } from '../ui/Primitives.jsx';
+import { Flow } from '../ui/Flow.jsx';
 
 /**
  * Stage A. Mocked, and the page says so.
@@ -31,11 +33,12 @@ export default function RadioSlide({ link, onLink, stage }) {
   const yBot = H - PAD.b;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-12 lg:gap-7">
-      <div className="lg:col-span-7">
+    <div className="grid h-full min-h-0 gap-6 lg:grid-cols-12 lg:gap-7">
+      <div className="flex min-h-0 flex-col justify-between lg:col-span-7">
         <Meta>Wideband survey, 300 MHz to 6 GHz</Meta>
 
         <svg
+          preserveAspectRatio="xMidYMid meet"
           viewBox={`0 0 ${W} ${H}`}
           className="mt-3 w-full border border-onyx/15 bg-cloud-2"
           role="img"
@@ -128,23 +131,56 @@ export default function RadioSlide({ link, onLink, stage }) {
         </div>
       </div>
 
-      <div className="flex flex-col gap-4 lg:col-span-5">
-        <div className="border-l-2 border-jetstream/50 pl-3">
-          <p className="label text-[10px] text-onyx">Evidence channel, not a detection gate</p>
-          <p className="mt-1.5 text-[12.5px] leading-snug text-ink-2">
-            RF does not confirm the drone — physical sensing does. A wideband survey adds context to a track the kinematic and visual pipeline has already confirmed.
+      <div className="flex min-h-0 flex-col justify-between gap-3 lg:col-span-5">
+        <Flow
+          title="Stage A chain"
+          steps={[
+            { icon: WaveSine, label: 'Wideband', sub: '300 MHz to 6 GHz', accent: true },
+            { icon: Compass, label: 'DF bearing', sub: 'coherent array', accent: true },
+            { icon: CellTower, label: 'Correlate', sub: 'to a confirmed track' },
+            { icon: RadioButton, label: 'Link class', sub: 'one attribute', accent: true },
+            { icon: ShieldWarning, label: 'Tier', sub: 'response implication' },
+          ]}
+          note="RF never confirms the drone. It attaches one attribute to a track physical sensing has already confirmed."
+        />
+
+        {/* The whole reason the toggle matters: risk is not ordered the way
+            intuition expects. Silence is the worst case, not the best. */}
+        <div className="border-t border-onyx/15 pt-2.5">
+          <Meta className="text-ink-3">Link risk, and what it forces</Meta>
+          <div className="mt-2 space-y-1.5">
+            {LINK_CLASSES.map((l) => {
+              const on = l.id === link.id;
+              return (
+                <div key={l.id} className="grid grid-cols-[minmax(0,7rem)_1fr_auto] items-center gap-2">
+                  <span className={`truncate text-[11px] ${on ? 'font-semibold text-jetstream' : 'text-ink-2'}`}>{l.label}</span>
+                  <div className="relative h-[11px] bg-onyx/6">
+                    <div
+                      className="absolute inset-y-0 left-0"
+                      style={{ width: `${l.risk * 100}%`, background: on ? ACCENT : NEUTRAL, opacity: on ? 1 : 0.45 }}
+                    />
+                  </div>
+                  <span className={`tnum shrink-0 font-mono text-[10px] ${on ? 'font-semibold text-jetstream' : 'text-ink-3'}`}>
+                    Tier {l.tier}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+          <p className="mt-1.5 text-[10.5px] leading-snug text-ink-3">
+            Silence scores highest. An autonomous platform has no link to jam, so the cheap option is off the table.
           </p>
         </div>
 
-        <div className="grid gap-1.5">
+        <div className="grid gap-1.5 border-t border-onyx/15 pt-2.5">
           {[
-            ['Non-ISM ≠ drone', 'Airfields are full of legitimate non-ISM emitters.'],
-            ['ISM ≠ drone', 'Commercial Wi-Fi and comms share the same bands.'],
-            ['RF-silent ≠ safe', 'A threat may fly autonomous, with no active link.'],
+            ['Non-ISM is not a drone', 'Airfields are full of legitimate non-ISM emitters.'],
+            ['ISM is not a drone', 'Every access point on the station shares those bands.'],
+            ['RF-silent is not safe', 'It means autonomous, which means jamming is useless.'],
           ].map(([head, body]) => (
-            <div key={head} className="border-t border-onyx/15 pt-1.5 first:border-t-0">
-              <p className="font-mono text-[11px] font-semibold text-onyx">{head}</p>
-              <p className="mt-0.5 text-[11.5px] leading-snug text-ink-3">{body}</p>
+            <div key={head}>
+              <p className="font-mono text-[10.5px] font-semibold text-onyx">{head}</p>
+              <p className="mt-0.5 text-[11px] leading-snug text-ink-3">{body}</p>
             </div>
           ))}
         </div>

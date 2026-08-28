@@ -95,15 +95,15 @@ export const STAGES = [
     body: [
       {
         q: 'IMM-EKF core',
-        a: 'Runs constant-velocity, constant-acceleration and coordinated-turn models at once, estimating which best explains the track and filtering it into a physical state.',
+        a: 'Constant-velocity, constant-acceleration and coordinated-turn models run at once; the filter weights whichever fits.',
       },
       {
         q: 'Longer look, tighter state',
-        a: 'Fusing radar range with camera bearing resolves the scale a single camera cannot, and a longer observation window shrinks the uncertainty on the estimate.',
+        a: 'Radar range plus camera bearing resolves the scale one camera cannot. A longer window shrinks the error bars.',
       },
       {
         q: 'Sensor-agnostic, database-free',
-        a: 'Consumes a generic timestamped track — radar, EO/IR or synthetic — and needs no drone database; a reference envelope only enriches it, so unknown airframes still flow through.',
+        a: 'Any timestamped track will do. No drone database is required, so an unknown airframe still gets an envelope.',
       },
     ],
     tech: ['NumPy', 'SciPy', 'FilterPy UKF/IMM', 'Matplotlib'],
@@ -118,24 +118,24 @@ export const STAGES = [
     body: [
       {
         q: 'The set, not a guess',
-        a: 'We do not predict where the drone goes. We bound every place it could reach in the next N seconds, from its measured speed and turn limits.',
+        a: 'Not a prediction. Every point the drone could occupy at t+N, from its measured speed and turn limits.',
       },
       {
         q: 'Outside means safe',
-        a: 'The set is an outer bound: nothing reachable is missed, so an asset outside it is safe for that horizon. Arrival times fall out of the same sweep.',
+        a: 'An outer bound, so nothing reachable is missed. Anything outside it is safe for that horizon.',
       },
       {
         q: 'Flags are geometry',
-        a: 'An asset is flagged only because it sits inside the set. Move the turn radius and the flags change on their own; nothing is drawn by hand.',
+        a: 'An asset is flagged because it geometrically falls inside the set. Nothing here is drawn by hand.',
       },
     ],
     correction: {
       title: 'The name',
-      text: 'This is Hamilton-Jacobi reachability: level sets from game theory, not Jacobian linearization. The two get confused, but they are different methods.',
+      text: 'Hamilton-Jacobi reachability: level sets from game theory, not Jacobian linearisation. Different methods.',
     },
     caveat: {
       title: 'What runs here',
-      text: 'The live figure is the closed-form Dubins tier: flat, and exact for that model. The guaranteed 3D set needs a grid solver, still on the roadmap, because a grid costs exponentially more with each added dimension. So the fast tier is what runs today.',
+      text: 'The live figure is the closed-form Dubins tier, exact for that model. The guaranteed 3D set needs a grid solver, still on the roadmap.',
     },
     tech: ['NumPy', 'SciPy', 'hj_reachability (JAX)', 'Shapely'],
   },
@@ -149,19 +149,19 @@ export const STAGES = [
     body: [
       {
         q: 'Wideband survey',
-        a: 'A 300 MHz–6 GHz sweep baselines normal RF activity and flags deviations: new emitters, unusual patterns, and frequency-hopping behaviour.',
+        a: 'A 300 MHz to 6 GHz sweep baselines the station and flags deviations: new emitters, hop patterns.',
       },
       {
         q: 'Link classification',
-        a: 'RF behaviour becomes a coarse attribute of the track — ISM, non-ISM, hopping, or RF-silent — without needing to identify an exact drone model from its signal.',
+        a: 'One coarse attribute on the track: ISM, non-ISM, hopping or silent. No model identification needed.',
       },
       {
         q: 'Directional cue',
-        a: 'A coherent antenna array estimates the bearing of an emitter, letting RF activity be correlated with a physically detected track.',
+        a: 'A coherent array gives bearing. Without it you only know something is emitting somewhere.',
       },
     ],
     legal:
-      'Receive-only monitoring is passive and lawful. Active RF jamming/spoofing is restricted under WPC rules and executed only via authorized effectors.',
+      'Receiving is passive and lawful. Transmitting is WPC-restricted and lives behind operator authorisation.',
     tech: ['KrakenSDR DF Array', 'GNU Radio', 'DroneRF', 'scikit-learn'],
   },
   {
@@ -174,20 +174,20 @@ export const STAGES = [
     body: [
       {
         q: 'Asset Registry & Weights',
-        a: 'Geofenced 3D volumes for runways, hangars, fuel depots, and C2 nodes with commander-assigned criticality weights.',
+        a: 'Geofenced volumes for runway, apron, fuel, munitions and C2, each with a commander-set criticality weight.',
       },
       {
         q: 'Point-in-Polygon Containment',
-        a: 'Evaluates dynamic 3D intersection between computed reachable sets and base assets in real time.',
+        a: 'Real-time intersection of the reachable set against every asset volume.',
       },
       {
         q: 'Air-Gapped C2 Pipeline',
-        a: 'CesiumJS quantized mesh + 3D Tiles pushed via FastAPI WebSockets at < 100 ms updates.',
+        a: 'Cesium quantised mesh and 3D Tiles, pushed over a WebSocket in under 100 ms.',
       },
     ],
     security: {
       title: 'Classification Notice',
-      text: 'Base layout is notional. Deployed twins are generated on-site within air-gapped networks.',
+      text: 'Notional layout. Real ones are built on-site by cleared personnel and never leave the station network.',
     },
     tech: ['CesiumJS', 'FastAPI WebSockets', 'Shapely', 'CGAL', '3D Tiles'],
   },
@@ -201,15 +201,15 @@ export const STAGES = [
     body: [
       {
         q: 'Multi-Channel Scoring',
-        a: 'Fuses detector confidence, payload risk, RF link profile, and urgency-weighted asset criticality.',
+        a: 'Four channels summed: classification, payload, link type, and urgency-weighted asset overlap.',
       },
       {
         q: 'Uncertainty Propagation',
-        a: 'Combines sensor noise and filter covariances into calibrated confidence intervals.',
+        a: 'Sensor noise and filter covariance combine into one calibrated confidence.',
       },
       {
         q: 'HOLD & GATHER Safeguard',
-        a: 'Below confidence threshold, system refuses commit and orders continued observation & Spec Finder refinement.',
+        a: 'Below the gate the system refuses to recommend a tier and orders a longer look instead.',
       },
     ],
     tech: ['Hungarian Algorithm', 'FastAPI', 'Calibrated Scoring', 'Audit Logging'],
@@ -229,7 +229,7 @@ export const TIERS = [
     tier: 3,
     action: 'Physical Soft-Kill (Net / Interceptor)',
     reversible: true,
-    cost: '₹1.5L – 3L',
+    cost: '₹1.5L to 3L',
     trigger: 'Jamming ineffective or intact recovery required.',
   },
   {
@@ -308,7 +308,7 @@ export const LATENCY_CHECK = {
       label: 'Fixed wing at 30 m/s (5 km range)',
       flight: 167,
       margin: '13:1 to 28:1',
-      note: 'Target travels 180–390 m during system decision cycle.',
+      note: 'Target travels 180 to 390 m during system decision cycle.',
     },
     {
       label: 'Fast target at 50 m/s (3 km range)',
@@ -319,35 +319,131 @@ export const LATENCY_CHECK = {
   ],
 };
 
-export const COSTS = [
-  { label: 'RF Jammer / Spoofer', sub: 'marginal cost per engagement', inr: 5e3, side: 'defender' },
-  { label: 'Net / Interceptor Drone', sub: 'reusable soft-kill option', inr: 2.25e5, side: 'defender' },
-  { label: 'Commercial Quadcopter', sub: 'typical threat vehicle', inr: 1.7e5, side: 'threat' },
-  { label: 'Shahed-Class Attack Drone', sub: 'heavy threat vehicle', inr: 3.15e6, side: 'threat' },
-  { label: 'PAC-3 Missile Interceptor', sub: 'cost-prohibitive hard kill', inr: 3.5e8, side: 'defender' },
-];
-
-export const TRIAGE = [
-  { label: '10 annual intrusions, all hard-kill missiles', crore: 350 },
-  { label: 'Same 10, triaged (7 jam, 2 net, 1 missile)', crore: 35.05 },
-];
-
-export const PROOF = {
-  built: [
-    { stage: 'C', name: 'Object detection', how: 'Live image inference.', backing: 'Working YOLOv11 engine.' },
-    { stage: 'E', name: 'Reachability', how: 'Live Dubins solver.', backing: 'IEEE CDC control theory.' },
-    { stage: 'F', name: 'Digital twin', how: 'Base asset registry.', backing: 'Notional station map.' },
-    { stage: 'G', name: 'Fusion & decision', how: 'Live scoring matrix.', backing: 'Multi-criteria engine.' },
+/**
+ * The cost model, from `Knowledge base/cost analysis/`.
+ *
+ * Every figure here is computed in that folder's Python model, not asserted.
+ * `05_JATAYU_Cost_Analysis.md` carries the derivations, the assumptions
+ * register, and the stress cases; the numbers below are the outputs.
+ */
+export const COST = {
+  /* Capital cost of a Configuration B station: detect, decide, soft-kill.
+     These lines are the §5.1 and §5.2 tables, grouped for legibility. They
+     sum to the ₹13.66 Cr headline exactly, so the chart and the total agree. */
+  stack: [
+    { label: 'Radar, 3 units', cr: 5.4, group: 'sensing' },
+    { label: 'Soft-kill effectors', cr: 3.63, group: 'effectors' },
+    { label: 'EO and IR turrets, 6', cr: 1.92, group: 'sensing' },
+    { label: 'Network and C2', cr: 0.64, group: 'infra' },
+    { label: 'RF sensing and DF', cr: 0.64, group: 'sensing' },
+    { label: 'Masts, power, civil', cr: 0.45, group: 'infra' },
+    { label: 'Integration and SAT', cr: 0.4, group: 'infra' },
+    { label: 'Edge GPU pair', cr: 0.22, group: 'jatayu' },
+    { label: 'Digital twin build', cr: 0.18, group: 'jatayu' },
+    { label: 'Acoustic arrays, 6', cr: 0.18, group: 'sensing' },
   ],
-  asserted: [
-    { stage: 'A', name: 'RF classification', how: 'Live UI toggle.', backing: 'SDR RF fingerprinting.' },
-    { stage: 'B', name: 'Tracking', how: 'Synthetic track feed.', backing: 'Standard radar telemetry.' },
-    { stage: 'D', name: 'Spec Finder', how: 'Simulated tracks.', backing: 'UKF/IMM radar+EO fusion.' },
+  station: 13.66,
+
+  /* Jatayu's own marginal cost at a station already buying a counter-UAS
+     suite. §7. Everything else in the stack is hardware the IAF is procuring
+     regardless of whether this project exists. */
+  marginal: {
+    total: 0.72,
+    pctOfStation: 5.3,
+    lines: [
+      { label: 'Edge GPU inference pair', cr: 0.22 },
+      { label: 'Digital twin build', cr: 0.18 },
+      { label: 'Integration share', cr: 0.2 },
+      { label: 'Site licence and config', cr: 0.12 },
+    ],
+    opexPerYear: 0.25,
+  },
+
+  /* Four savings channels, three scenarios. §8. Each is modelled separately so
+     any one can be discounted without collapsing the case. */
+  channels: [
+    { key: 'effector', label: 'Effector right-sizing' },
+    { key: 'asset', label: 'Asset loss avoided' },
+    { key: 'downtime', label: 'Downtime avoided' },
+    { key: 'manpower', label: 'Task-saturation relief' },
   ],
+  scenarios: [
+    {
+      id: 'conservative',
+      label: 'Conservative',
+      tracks: 20,
+      note: 'Interior station, peacetime',
+      effector: 0.22,
+      asset: 0.2,
+      downtime: 0.48,
+      manpower: 0.12,
+      total: 1.02,
+      paybackMonths: 11.2,
+    },
+    {
+      id: 'base',
+      label: 'Base',
+      tracks: 40,
+      note: 'Forward station, normal conditions',
+      effector: 4.04,
+      asset: 0.6,
+      downtime: 1.44,
+      manpower: 0.36,
+      total: 6.44,
+      paybackMonths: 1.4,
+      reference: true,
+    },
+    {
+      id: 'high',
+      label: 'High threat',
+      tracks: 90,
+      note: 'Border station, Operation Sindoor tempo',
+      effector: 12.07,
+      asset: 2.6,
+      downtime: 3.84,
+      manpower: 0.6,
+      total: 19.11,
+      paybackMonths: 0.5,
+    },
+  ],
+
+  /* §9.4. The model run with the benefit assumptions stripped almost to zero.
+     This is the honest lower bound and it is still defensible. */
+  stressFloor: { label: 'Stress floor', total: 0.4, paybackMonths: 57.6, note: 'One engagement downgraded a year, nothing else' },
+
+  /* §9.5. The cleanest statement of the case. */
+  breakEven: {
+    firstYearCost: 0.97,
+    hardKillsPerYear: 2.4,
+    blendedHardKill: 0.4,
+    vshorad: 1.2,
+  },
+
+  /* §6.3 and §9.2. The programme, not the station. */
+  programme: {
+    development: 9.92,
+    rollout: 21.6,
+    total: 31.52,
+    stations: 30,
+    fleetAnnualBase: 185.61,
+    paybackMonthsBase: 2.0,
+    tenYearSaving: 1857,
+    returnMultiple: 59,
+  },
+
+  /* §9.6. The base case leans on one weak assumption, so it is swept. */
+  hardKillSweep: [
+    { label: 'Micro-missile only', unit: 0.05, total: 2.94, paybackMonths: 3.2 },
+    { label: 'Blended mix', unit: 0.4, total: 6.44, paybackMonths: 1.4, base: true },
+    { label: 'VSHORAD missile', unit: 1.2, total: 14.44, paybackMonths: 0.6 },
+  ],
+
+  /* §10. The estimate reconciles with an independent market band. */
+  validation: { band: [8, 15], source: 'Motilal Oswal, India C-UAS addressable market' },
 };
 
 export const FRAMING =
-  'Detection is commoditized. Jatayu focuses engineering on the decision layer — where incidents fail and cost escalates.';
+  'Detection is commoditised. Jatayu spends its engineering on the decision layer, because that is where real incidents have gone wrong.';
 
 /**
  * Frequency-domain low-resolution object detector. From-scratch re-implementation

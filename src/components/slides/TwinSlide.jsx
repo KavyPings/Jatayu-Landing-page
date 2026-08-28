@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowsOut, CubeTransparent, X } from '@phosphor-icons/react';
+import { ArrowsOut, Buildings, CubeTransparent, MapTrifold, Polygon, ShieldWarning, X } from '@phosphor-icons/react';
 import { BASE_ASSETS, PERIMETER, SENSOR_SITES, SENSOR_LABEL, centroid } from '../../lib/basemap.js';
 import { toPath, fitProjector } from '../../lib/dubins.js';
-import { RAMP_4, SURFACE } from '../../lib/charts.js';
+import { RAMP_ORDINAL_4, SURFACE } from '../../lib/charts.js';
 import { Meta } from '../ui/Primitives.jsx';
+import { Flow } from '../ui/Flow.jsx';
+import { useBoxSize } from '../../hooks/useBoxSize.js';
 
 /* The interactive twin ships as a static asset in /public, so it resolves the
    same over the dev server and the file:// production build. It is a self-
@@ -25,16 +27,17 @@ const TWIN_POSTER = `${import.meta.env.BASE_URL}twin/poster.png`;
  * legend, never on a rainbow.
  */
 
-const VIEW = { w: 400, h: 198 };
+/* Drawing width is fixed; height follows the measured column, so the plan
+   fills the space rather than letterboxing inside it. */
+const VIEW_W = 400;
 /* Fitted to the perimeter, so the plan fills its frame instead of floating in it. */
-const project = fitProjector([PERIMETER], VIEW.w, VIEW.h, 0.05);
 
 /* Four criticality bands, mapped to the validated 4-step ordinal ramp. */
 const BANDS = [
-  { min: 0.9, fill: RAMP_4[0], label: '0.90 and above' },
-  { min: 0.8, fill: RAMP_4[1], label: '0.80 to 0.89' },
-  { min: 0.7, fill: RAMP_4[2], label: '0.70 to 0.79' },
-  { min: 0, fill: RAMP_4[3], label: 'below 0.70' },
+  { min: 0.9, fill: RAMP_ORDINAL_4[0], label: '0.90 and above' },
+  { min: 0.8, fill: RAMP_ORDINAL_4[1], label: '0.80 to 0.89' },
+  { min: 0.7, fill: RAMP_ORDINAL_4[2], label: '0.70 to 0.79' },
+  { min: 0, fill: RAMP_ORDINAL_4[3], label: 'below 0.70' },
 ];
 const bandFor = (c) => BANDS.find((b) => c >= b.min);
 
@@ -72,6 +75,9 @@ function TwinViewer({ onClose }) {
 }
 
 export default function TwinSlide() {
+  const [mapRef, mapBox] = useBoxSize({ w: 400, h: 260 });
+  const VIEW = { w: VIEW_W, h: Math.round((VIEW_W * mapBox.h) / mapBox.w) };
+  const project = fitProjector([PERIMETER], VIEW.w, VIEW.h, 0.05);
   const [viewerOpen, setViewerOpen] = useState(false);
   const unit = project([1000, 0])[0] - project([0, 0])[0];
   const sensorGroups = ['radar', 'eo', 'rf'].map((kind) => ({
@@ -81,13 +87,28 @@ export default function TwinSlide() {
   }));
 
   return (
-    <div className="grid gap-9 lg:grid-cols-12 lg:gap-7">
-      <div className="lg:col-span-7">
+    <div className="flex h-full min-h-0 flex-col gap-4">
+      <Flow
+        title="Stage F chain"
+        steps={[
+          { icon: MapTrifold, label: 'Survey', sub: 'terrain, photogrammetry' },
+          { icon: Buildings, label: 'Registry', sub: 'named volumes', accent: true },
+          { icon: Polygon, label: 'Intersect', sub: 'set against asset', accent: true },
+          { icon: ShieldWarning, label: 'At risk', sub: 'plus time to reach', accent: true },
+        ]}
+        note="The registry is a config file the station commander owns. Nothing about the decision is hardcoded into the engine."
+      />
+
+    <div className="grid min-h-0 flex-1 gap-6 lg:grid-cols-12 lg:gap-7">
+
+      <div className="flex min-h-0 flex-col lg:col-span-7">
         <Meta>Notional station, asset registry view</Meta>
 
         <svg
+          preserveAspectRatio="xMidYMid meet"
           viewBox={`0 0 ${VIEW.w} ${VIEW.h}`}
-          className="mt-3 w-full border border-onyx/15 bg-cloud-2"
+          ref={mapRef}
+          className="mt-3 min-h-0 w-full flex-1 border border-onyx/15 bg-cloud-2"
           role="img"
           aria-label="Plan of the notional station showing six named assets shaded by criticality weight, the perimeter, and the sensor ring of three radars, six electro-optical turrets and four RF nodes."
         >
@@ -194,11 +215,12 @@ export default function TwinSlide() {
         </button>
         <p className="mt-2 flex items-start gap-1.5 text-[11.5px] leading-snug text-ink-3">
           <CubeTransparent size={14} weight="light" aria-hidden="true" className="mt-0.5 shrink-0 text-ink-2" />
-          <span>Live WebGL model of the notional base — drag to rotate, scroll to zoom, click an asset to inspect. Vendored three.js, runs with no network.</span>
+          <span>Live WebGL model of the notional base. Drag to rotate, scroll to zoom, click an asset to inspect. Vendored three.js, runs with no network.</span>
         </p>
       </div>
 
       {viewerOpen ? <TwinViewer onClose={() => setViewerOpen(false)} /> : null}
+    </div>
     </div>
   );
 }

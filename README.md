@@ -1,6 +1,6 @@
 # Jatayu
 
-A full-screen presentation deck for the SIH internal round. Eleven slides on one
+A full-screen presentation deck for the SIH internal round. Ten slides on one
 horizontal track over a continuous 3D world, driven by the arrow keys.
 
 Content comes from `01_JATAYU_Full_System_Design.md` and
@@ -46,10 +46,15 @@ default Vite build gives you a blank page with nothing in the console.
 | Click the reel | Jump to any slide |
 | Drag or swipe | Previous and next |
 
-Up and down arrows are deliberately left alone so the stage panels, which hold
-more than one screen of detail, still scroll. Arrows and Home and End are handed
-back to a range slider while one has focus; the number keys keep working
-throughout, which matters when you have just let go of a slider mid-sentence.
+Nothing scrolls, anywhere. Every panel is sized to fit the shortest projector
+worth supporting and fills whatever height it is given: instruments that can
+grow do, and figures with a natural size centre so the leftover reads as margin
+rather than as a dangling void. Verified at 1920x1080, 1366x768 and 1280x720,
+in the browser and from `file://`.
+
+Arrows and Home and End are handed back to a range slider while one has focus;
+the number keys keep working throughout, which matters when you have just let go
+of a slider mid-sentence.
 
 ## The three controls that carry the demo
 
@@ -62,9 +67,11 @@ another. That is the argument, not decoration.
    G refuses to recommend a tier at all.
 2. **Stage A, link class.** Four positions. One bit of evidence, and the RF
    contribution to the threat score changes with it.
-3. **Stage E, horizon and envelope.** Which named assets fall inside the set, and
-   when. The flags are point-in-polygon containment against the computed
-   boundary, so changing the turn radius changes the flags on its own.
+3. **Stage E, horizon.** Which named assets fall inside the set, and when. The
+   envelope itself is read-only, because it is a measurement from Stage D rather
+   than a setting; the horizon stays selectable because it is a question the
+   operator genuinely asks. The plan and the area chart both grow with the
+   panel, so the column has no slack left in it.
 
 The deck opens on the state the demo script wants: a 6.1 s window, a frequency
 hopping link, a t+30 s horizon. That gives score **1.61 +/- 0.18** at confidence
@@ -88,6 +95,16 @@ Nothing is a drawn approximation of a result.
 
 Seeds are fixed on purpose. The deck must draw the identical figure at rehearsal
 and on the night.
+
+## The cost case
+
+The economics panel is built from `Knowledge base/cost analysis/`, whose Python
+model derives every figure rather than asserting it. `src/lib/content.js` carries
+the outputs: the capital stack that sums to the ₹13.66 Cr headline, Jatayu's own
+₹0.72 Cr marginal cost, the four savings channels across three scenarios, the
+payback curves including a stress floor, and the sweep of the one assumption
+doing the most work. Change a number in that folder's model, re-run it, and
+update `COST` here.
 
 ## The 3D
 
@@ -120,19 +137,25 @@ All render with a visible provisional marker.
 
 ## Design
 
-Four colours, from `DESIGN.md`: Cloud `#ffffff`, Onyx `#000000`, Stratosphere
-`#716e85`, Jetstream Blue `#001489`. Repetition is the point.
+The system keeps `DESIGN.md`'s grammar and runs it on a warmer set of tokens,
+defined in `src/index.css`: a deep green field, a mint Cloud panel, teal as the
+single chromatic accent, and tan and amber as supporting marks. Every corner is
+0px, nothing casts a shadow, headlines are anchored to the left edge and never
+centred. The field carries the type; the Cloud panel carries the instruments.
 
-Jetstream is the only chromatic colour and it is outlined-only, never a filled
-button, exactly as the doc requires. Every corner is 0px. Nothing casts a shadow.
-Headlines are Inter Display at the brand's monumental setting, anchored to the
-left edge and never centred. The atmospheric field carries the type; the Cloud
-panel carries the instruments.
+Chart colour is validated rather than eyeballed, and `src/lib/charts.js` records
+the results. Three sets, each for one job:
 
-Chart colour follows two patterns, both validated against the Cloud surface:
-emphasis (one series in Jetstream, the rest neutral) and a single-hue
-Stratosphere ordinal ramp for ordered segments. Every figure ships a table view,
-so no value is reachable only by hovering.
+- **Categorical** for identity, four slots in a fixed order chosen so the two
+  warm hues are never adjacent. An earlier ordering put two tans side by side at
+  ΔE 9.3, below the readability floor and genuinely indistinguishable in a
+  stacked bar; the current order clears 15.3 on all pairs.
+- **Ordinal** for ordered quantities such as asset criticality: one hue, monotone
+  lightness. Four different hues would hide the order the reader is meant to see.
+- **Emphasis** for a single-series story: one accent, the rest neutral.
+
+Every figure is a graph. There are no table views and no data tables anywhere in
+the deck.
 
 ## Structure
 
@@ -152,7 +175,7 @@ src/
   components/
     Deck.jsx        the track, shared stage state, keyboard
     Chrome.jsx      mark, fullscreen, reel, progress
-    Slides.jsx      slide bodies and the two layouts
+    Slides.jsx      slide bodies, the two layouts, the cost case
     slides/         one instrument per stage
-    ui/             shared primitives
+    ui/             shared primitives, including the stage flowchart
 ```

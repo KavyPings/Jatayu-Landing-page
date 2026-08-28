@@ -1,36 +1,41 @@
 /**
- * Chart primitives and the validated colour set.
+ * Chart primitives and the validated colour sets.
  *
  * PALETTE NOTE
  * ------------
- * DESIGN.md gives the system four colours, and Jetstream Blue is the only
- * chromatic one. So charts here carry no general categorical palette. Two
- * patterns cover every figure:
+ * The brand palette is muted by design, so chart colour is checked rather than
+ * eyeballed. Everything below was run through the validator against the Cloud
+ * panel surface (#d1e8e2), which is the only surface a chart is ever drawn on.
  *
- *   Emphasis      one series in Jetstream, the rest in a Stratosphere-family
- *                 neutral. The documented move when the story is one series
- *                 rather than several identities. Identity never rests on
- *                 colour alone: a legend is present and marks are direct-
- *                 labelled. Both steps clear 3:1 on the Cloud surface.
+ *   CATEGORICAL  identity: which series, which channel. Four slots, ordered so
+ *                the two warm hues are never adjacent. Adjacent-pair separation
+ *                is 19.9 normal-vision and 9.7 under protanopia; all-pairs
+ *                bottoms out at 15.3, clear of the 15 floor. An earlier ordering
+ *                put the two tans side by side at 9.3, which is below the floor
+ *                and genuinely unreadable in a stacked bar. Slot 4 sits at
+ *                1.81:1 on the surface, a documented WARN whose required relief
+ *                is in place: every slot carries a legend swatch and a labelled
+ *                value, so identity never rests on hue alone.
  *
- *   Ordinal ramp  a single-hue Stratosphere ramp for genuinely ordered
- *                 segments. Both ramps were checked with the validator against
- *                 surface #ffffff and pass all four ordinal checks:
+ *   ORDINAL      magnitude with a natural order, such as asset criticality. One
+ *                hue, monotone lightness, light end at 2.26:1. Passes all four
+ *                ordinal checks. Never use the categorical set for an ordered
+ *                scale: four hues hide the order the reader is meant to see.
  *
- *     4 step  #3c3a4a ... #b5b3bf   light end 2.07:1 vs surface
- *     7 step  #2f2d3b ... #b2afbb   light end 2.16:1 vs surface
- *
- * Every figure also ships a table view, so no value is reachable only by
- * hovering or only by reading a colour.
+ *   EMPHASIS     one series in ACCENT, the rest in NEUTRAL. The documented move
+ *                when the story is one series rather than several identities.
  */
 
 export const SURFACE = '#d1e8e2';
 export const ACCENT = '#116466';
-export const NEUTRAL = '#d9b08c';
+export const NEUTRAL = '#a5673f';
 export const ONYX = '#2c3531';
 
-export const RAMP_4 = ['#2c3531', '#116466', '#d9b08c', '#ffcb9a'];
-export const RAMP_7 = ['#1c2320', '#2c3531', '#116466', '#4f8c8d', '#d9b08c', '#e6be9c', '#ffcb9a'];
+/** Categorical. Fixed order; never cycled, never reordered per chart. */
+export const RAMP_4 = ['#116466', '#a5673f', '#2c3531', '#d9a03a'];
+
+/** Ordinal, dark to light. For quantities that have a real order. */
+export const RAMP_ORDINAL_4 = ['#0b3f41', '#115a5c', '#2f8082', '#5da3a4'];
 
 /** The 2px surface gap that separates touching marks. Never a stroke. */
 export const GAP = 2;
